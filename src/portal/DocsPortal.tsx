@@ -1,22 +1,30 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Check,
   Copy,
   Cpu,
+  ExternalLink,
   FileCode2,
   GitBranch,
   Globe,
   Image as ImageIcon,
-  Layers,
   Moon,
   Rocket,
+  Search,
   Sparkles,
   Sun,
   Users,
 } from 'lucide-react';
-import { TexidorEditor } from '../editor';
+import {
+  highlightSyntax,
+  TexidorEditor,
+  type EditorViewMode,
+  type HighlightLang,
+  type ImageUploadMode,
+} from '../editor';
 import { SAMPLE_FULL_HTML_PAGE } from './demoContent';
+import { TexidorGLLogo } from './TexidorGLLogo';
 
 export type DocsTopicId =
   | 'getting-started'
@@ -39,10 +47,15 @@ export interface DocsPortalProps {
   onToggleLang: () => void;
 }
 
-const CodeSnippet: React.FC<{ code: string }> = ({ code }) => {
+const HighlightedSnippet: React.FC<{ code: string; language?: HighlightLang }> = ({
+  code,
+  language = 'tsx',
+}) => {
   const [copied, setCopied] = useState(false);
+  const html = useMemo(() => highlightSyntax(code, language), [code, language]);
+
   return (
-    <div className="docs-code-box" style={{ marginBottom: 24 }}>
+    <div className="docs-code-box">
       <button
         type="button"
         className="tx-mini-btn"
@@ -56,7 +69,9 @@ const CodeSnippet: React.FC<{ code: string }> = ({ code }) => {
         {copied ? <Check size={12} /> : <Copy size={12} />}
         <span>{copied ? 'Copied' : 'Copy'}</span>
       </button>
-      <pre style={{ margin: 0 }}>{code}</pre>
+      <pre style={{ margin: 0, paddingRight: 64 }}>
+        <code dangerouslySetInnerHTML={{ __html: html }} />
+      </pre>
     </div>
   );
 };
@@ -72,6 +87,22 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
   onToggleLang,
 }) => {
   const isTR = lang === 'tr';
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Interactive per-feature settings state
+  const [demoMode, setDemoMode] = useState<EditorViewMode>('wysiwyg');
+  const [demoBackend, setDemoBackend] = useState<'webgl2' | 'webgpu'>('webgl2');
+  const [demoReadOnly, setDemoReadOnly] = useState(false);
+  const [demoHeight, setDemoHeight] = useState(380);
+  const [uploadMode, setUploadMode] = useState<ImageUploadMode>('base64');
+  const [uploadEndpoint, setUploadEndpoint] = useState('https://preprod.yourdomain.com/api/uploads');
+  const [mcpPort, setMcpPort] = useState('4317');
+  const [collabRoom, setCollabRoom] = useState('texidorgl-docs-sync-room');
+  const [collabUser, setCollabUser] = useState(isTR ? 'Ümit' : 'Alex');
+  const [demoLocale, setDemoLocale] = useState<'tr' | 'en'>(lang);
+  const [demoThemeOverride, setDemoThemeOverride] = useState<'inherit' | 'dark' | 'light'>('inherit');
+
+  const effectiveDemoTheme = demoThemeOverride === 'inherit' ? (isDark ? 'dark' : 'light') : demoThemeOverride;
 
   const navGroups: Array<{
     label: string;
@@ -80,40 +111,53 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
     {
       label: isTR ? 'Başlangıç' : 'Getting Started',
       items: [
-        { id: 'getting-started', label: isTR ? 'Kurulum & Hızlı Başlangıç' : 'Installation & Quickstart', icon: <Rocket size={15} /> },
-        { id: 'webgl2-engine', label: isTR ? 'WebGL2 & WebGPU Motoru' : 'WebGL2 & WebGPU Engine', icon: <Cpu size={15} /> },
+        { id: 'getting-started', label: isTR ? 'Kurulum & Hızlı Başlangıç' : 'Installation & Quickstart', icon: <Rocket size={14} /> },
+        { id: 'webgl2-engine', label: isTR ? 'WebGL2 & WebGPU Motoru' : 'WebGL2 & WebGPU Engine', icon: <Cpu size={14} /> },
       ],
     },
     {
       label: isTR ? 'Editör Modülleri' : 'Editor Modules',
       items: [
-        { id: 'html-w3c', label: isTR ? 'W3C HTML5 & Sayfa Düzenleme' : 'W3C HTML5 & Page Editing', icon: <FileCode2 size={15} /> },
-        { id: 'markdown-mermaid', label: isTR ? 'Markdown & Mermaid Flowchart' : 'Markdown & Mermaid Flowchart', icon: <GitBranch size={15} /> },
-        { id: 'image-upload', label: isTR ? 'Resim Yükleme (Base64/Backend)' : 'Image Upload (Base64/Backend)', icon: <ImageIcon size={15} /> },
+        { id: 'html-w3c', label: isTR ? 'W3C HTML5 & Sayfa Düzenleme' : 'W3C HTML5 & Page Editing', icon: <FileCode2 size={14} /> },
+        { id: 'markdown-mermaid', label: isTR ? 'Markdown & Mermaid Flowchart' : 'Markdown & Mermaid Flowchart', icon: <GitBranch size={14} /> },
+        { id: 'image-upload', label: isTR ? 'Resim Yükleme (Base64/Backend)' : 'Image Upload (Base64/Backend)', icon: <ImageIcon size={14} /> },
       ],
     },
     {
       label: isTR ? '2027 Ekosistemi' : '2027 Ecosystem',
       items: [
-        { id: 'mcp-ai', label: isTR ? 'Yerel MCP & AI Prompt Diff' : 'Local MCP & AI Prompt Diff', icon: <Sparkles size={15} /> },
-        { id: 'collaboration', label: isTR ? 'CRDT Çoklu Çalışma & SDK' : 'CRDT Collab & Plugin SDK', icon: <Users size={15} /> },
-        { id: 'i18n-css', label: isTR ? 'i18n & Modern W3C CSS' : 'i18n & Modern W3C CSS', icon: <Globe size={15} /> },
+        { id: 'mcp-ai', label: isTR ? 'Yerel MCP Sunucu & AI Diff' : 'Local MCP Server & AI Diff', icon: <Sparkles size={14} /> },
+        { id: 'collaboration', label: isTR ? 'CRDT Çoklu Çalışma & SDK' : 'CRDT Collab & Plugin SDK', icon: <Users size={14} /> },
+        { id: 'i18n-css', label: isTR ? 'i18n & Modern W3C CSS' : 'i18n & Modern W3C CSS', icon: <Globe size={14} /> },
       ],
     },
   ];
+
+  const flatItems = navGroups.flatMap((g) => g.items);
+  const currentIdx = flatItems.findIndex((i) => i.id === topic);
+  const prevItem = currentIdx > 0 ? flatItems[currentIdx - 1] : null;
+  const nextItem = currentIdx < flatItems.length - 1 ? flatItems[currentIdx + 1] : null;
+
+  const filteredGroups = navGroups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => i.label.toLowerCase().includes(searchQuery.trim().toLowerCase())),
+    }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <div className={`portal-root ${isDark ? '' : 'portal-light'}`}>
       <header className="portal-header">
         <div className="portal-header-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button type="button" className="portal-btn" onClick={onGoHome}>
               <ArrowLeft size={14} />
               {isTR ? 'Ana Sayfa' : 'Home'}
             </button>
             <div className="portal-brand" onClick={onGoHome}>
-              <Layers size={18} color="#6366f1" />
-              <span>TexidorGL Docs</span>
+              <TexidorGLLogo size={28} />
+              <span>TexidorGL</span>
+              <span className="portal-brand-badge">Docs</span>
             </div>
           </div>
 
@@ -121,10 +165,22 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
             <button type="button" className="portal-btn portal-btn-primary" onClick={onOpenStudio}>
               Studio
             </button>
-            <button type="button" className="portal-btn" onClick={onToggleLang}>
-              <Globe size={14} />
-              {lang.toUpperCase()}
-            </button>
+            <div className="portal-lang-switch" role="group" aria-label="Language">
+              <button
+                type="button"
+                className={`portal-lang-btn ${lang === 'tr' ? 'is-active' : ''}`}
+                onClick={() => lang !== 'tr' && onToggleLang()}
+              >
+                TR
+              </button>
+              <button
+                type="button"
+                className={`portal-lang-btn ${lang === 'en' ? 'is-active' : ''}`}
+                onClick={() => lang !== 'en' && onToggleLang()}
+              >
+                EN
+              </button>
+            </div>
             <button type="button" className="portal-btn" onClick={onToggleTheme}>
               {isDark ? <Sun size={14} /> : <Moon size={14} />}
             </button>
@@ -132,16 +188,26 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
         </div>
       </header>
 
-      <div className="docs-shell">
-        <aside className="docs-sidebar">
-          {navGroups.map((group) => (
-            <div key={group.label} className="docs-nav-group">
-              <div className="docs-nav-label">{group.label}</div>
+      <div className="uxu-docs-container">
+        <aside className="uxu-docs-sidebar">
+          <div className="uxu-docs-search-wrap">
+            <Search size={14} className="uxu-docs-search-icon" />
+            <input
+              className="uxu-docs-search-input"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={isTR ? 'Dokümanlarda ara...' : 'Search docs...'}
+            />
+          </div>
+
+          {filteredGroups.map((group) => (
+            <div key={group.label} className="uxu-docs-group">
+              <div className="uxu-docs-group-label">{group.label}</div>
               {group.items.map((item) => (
                 <button
                   key={item.id}
                   type="button"
-                  className={`docs-nav-item ${topic === item.id ? 'active' : ''}`}
+                  className={`uxu-docs-nav-link ${topic === item.id ? 'is-active' : ''}`}
                   onClick={() => onSelectTopic(item.id)}
                 >
                   {item.icon}
@@ -152,206 +218,500 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
           ))}
         </aside>
 
-        <article className="docs-article">
+        <article className="uxu-docs-article">
           {topic === 'getting-started' && (
             <>
-              <h1 style={{ marginTop: 0 }}>{isTR ? 'Kurulum & Hızlı Başlangıç' : 'Installation & Quickstart'}</h1>
-              <p style={{ color: '#94a3b8', lineHeight: 1.7 }}>
-                {isTR
-                  ? 'TexidorGL paketini kurup React uygulamanıza saniyeler içinde WebGL2 hızlandırmalı HTML, Markdown ve Mermaid editörü ekleyin.'
-                  : 'Install TexidorGL and embed a WebGL2-accelerated HTML, Markdown, and Mermaid editor in your React app in seconds.'}
-              </p>
-              <CodeSnippet code={`npm install texidorgl`} />
-              <CodeSnippet
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">{isTR ? 'Başlangıç' : 'Getting Started'}</span>
+                <h1 className="uxu-doc-title">{isTR ? 'Kurulum & Hızlı Başlangıç' : 'Installation & Quickstart'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'TexidorGL paketini kurun ve aşağıdaki canlı ayar çubuğundan tema, mod, dil ve yükseklik değerlerini değiştirerek anlık test edin.'
+                    : 'Install TexidorGL and configure theme, mode, locale, and height live below.'}
+                </p>
+              </header>
+
+              <HighlightedSnippet code="npm install texidorgl" language="bash" />
+
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-preview-bar">
+                  <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: 'var(--uxu-text-muted)' }}>
+                    {isTR ? 'Canlı Ayarlanabilir Önizleme' : 'Live Configurable Preview'}
+                  </span>
+                </div>
+                <div className="uxu-doc-config-bar">
+                  <label className="uxu-doc-config-item">
+                    <span>Mode:</span>
+                    <select className="uxu-doc-config-select" value={demoMode} onChange={(e) => setDemoMode(e.target.value as EditorViewMode)}>
+                      <option value="wysiwyg">wysiwyg</option>
+                      <option value="markdown">markdown</option>
+                      <option value="html">html</option>
+                      <option value="split">split</option>
+                      <option value="webgl">webgl</option>
+                    </select>
+                  </label>
+                  <label className="uxu-doc-config-item">
+                    <span>Theme:</span>
+                    <select className="uxu-doc-config-select" value={demoThemeOverride} onChange={(e) => setDemoThemeOverride(e.target.value as 'inherit' | 'dark' | 'light')}>
+                      <option value="inherit">inherit</option>
+                      <option value="dark">dark</option>
+                      <option value="light">light</option>
+                    </select>
+                  </label>
+                  <label className="uxu-doc-config-item">
+                    <span>Height:</span>
+                    <input
+                      type="range"
+                      min={280}
+                      max={620}
+                      step={20}
+                      value={demoHeight}
+                      onChange={(e) => setDemoHeight(Number(e.target.value))}
+                    />
+                    <span>{demoHeight}px</span>
+                  </label>
+                  <label className="uxu-doc-config-item">
+                    <input type="checkbox" checked={demoReadOnly} onChange={(e) => setDemoReadOnly(e.target.checked)} />
+                    <span>readOnly</span>
+                  </label>
+                </div>
+                <div className="uxu-doc-stage">
+                  <TexidorEditor
+                    locale={lang}
+                    theme={effectiveDemoTheme}
+                    defaultMode={demoMode}
+                    readOnly={demoReadOnly}
+                    height={demoHeight}
+                    initialMarkdown={
+                      isTR
+                        ? '# Hızlı Başlangıç\n\nSağ üstteki **Tam Ekran** simgesiyle editörü tüm ekrana yayabilir, **HTML / Markdown** sekmelerinde sözdizimi renklendirmeli kodu düzenleyebilirsiniz.'
+                        : '# Quickstart\n\nUse the **Fullscreen** icon on the toolbar or switch to **HTML / Markdown** for syntax-highlighted editing.'
+                    }
+                  />
+                </div>
+              </div>
+
+              <HighlightedSnippet
+                language="tsx"
                 code={`import { TexidorEditor } from 'texidorgl';
 import 'texidorgl/styles';
 
 export function App() {
   return (
     <TexidorEditor
-      locale="tr"
-      theme="dark"
-      preferredBackend="webgl2"
-      initialMarkdown="# Merhaba TexidorGL\\n\\nW3C uyumlu içerik yazın."
+      locale="${lang}"
+      theme="${effectiveDemoTheme}"
+      defaultMode="${demoMode}"
+      readOnly={${demoReadOnly}}
+      height={${demoHeight}}
       onChange={({ html, markdown }) => console.log({ html, markdown })}
     />
   );
 }`}
-              />
-              <h3>{isTR ? 'Canlı Demo' : 'Live Demo'}</h3>
-              <TexidorEditor
-                locale={lang}
-                theme={isDark ? 'dark' : 'light'}
-                height={360}
-                initialMarkdown={
-                  isTR
-                    ? '# Hızlı Başlangıç Demosu\n\nBu alanı doğrudan düzenleyebilir, `/` yazarak blok ekleyebilir veya üst menüden mod değiştirebilirsiniz.'
-                    : '# Quickstart Demo\n\nEdit directly, type `/` to insert blocks, or switch modes from the toolbar.'
-                }
               />
             </>
           )}
 
           {topic === 'webgl2-engine' && (
             <>
-              <h1 style={{ marginTop: 0 }}>{isTR ? 'WebGL2 & WebGPU Render Motoru' : 'WebGL2 & WebGPU Render Engine'}</h1>
-              <p style={{ color: '#94a3b8', lineHeight: 1.7 }}>
-                {isTR
-                  ? 'TexidorGL birincil olarak WebGL2 instanced quad shader pipeline’ı ve dinamik HiDPI Glyph Texture Atlas kullanır. Durum çubuğundaki motor düğmesi ile destekleyen tarayıcılarda WebGPU backend’ine anında geçiş yapılabilir.'
-                  : 'TexidorGL runs on a WebGL2 instanced quad shader pipeline with a dynamic HiDPI Glyph Texture Atlas, and supports instant switching to the WebGPU backend.'}
-              </p>
-              <CodeSnippet
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">{isTR ? 'GPU Motoru' : 'GPU Engine'}</span>
+                <h1 className="uxu-doc-title">{isTR ? 'WebGL2 & WebGPU Render Motoru' : 'WebGL2 & WebGPU Render Engine'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'Birincil WebGL2 instanced quad pipeline ve opsiyonel WebGPU WGSL backend arasında canlı geçiş yapın.'
+                    : 'Switch live between the primary WebGL2 instanced quad pipeline and the optional WebGPU WGSL backend.'}
+                </p>
+              </header>
+
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-config-bar">
+                  <label className="uxu-doc-config-item">
+                    <span>preferredBackend:</span>
+                    <select className="uxu-doc-config-select" value={demoBackend} onChange={(e) => setDemoBackend(e.target.value as 'webgl2' | 'webgpu')}>
+                      <option value="webgl2">webgl2 (Primary)</option>
+                      <option value="webgpu">webgpu (Auto-fallback WebGL2)</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="uxu-doc-stage">
+                  <TexidorEditor
+                    locale={lang}
+                    theme={effectiveDemoTheme}
+                    defaultMode="webgl"
+                    preferredBackend={demoBackend}
+                    height={390}
+                    initialMarkdown={
+                      isTR
+                        ? '# WebGL2 Canlı Tuval\n\nInstanced Glyph Texture Atlas ile 60-120 FPS akıcı metin çizimi.\n\nSağ üstteki HUD üzerinden aktif motoru, FPS değerini, glyph sayısını ve draw call adedini izleyin.'
+                        : '# Live WebGL2 Canvas\n\n60-120 FPS instanced glyph atlas rendering with live HUD telemetry.'
+                    }
+                  />
+                </div>
+              </div>
+
+              <HighlightedSnippet
+                language="tsx"
                 code={`<TexidorEditor
   defaultMode="webgl"
-  preferredBackend="webgl2" // veya 'webgpu'
-  height={420}
+  preferredBackend="${demoBackend}"
+  height={390}
 />`}
-              />
-              <TexidorEditor
-                locale={lang}
-                theme={isDark ? 'dark' : 'light'}
-                defaultMode="webgl"
-                height={400}
-                initialMarkdown={
-                  isTR
-                    ? '# WebGL2 Canlı Tuval\n\nBu metin doğrudan WebGL2 GPU instanced quad pipeline ile çizilmektedir. Sağ üstteki HUD üzerinden FPS, glyph sayısı ve draw call metriğini canlı izleyebilirsiniz.\n\nFare tekerleği ile akıcı kaydırma ve blok tıklama (hit-test) desteklenir.'
-                    : '# Live WebGL2 Canvas\n\nThis text is rendered directly through the WebGL2 instanced quad pipeline. Monitor live FPS, glyph count, and draw calls in the top-right HUD.'
-                }
               />
             </>
           )}
 
           {topic === 'html-w3c' && (
             <>
-              <h1 style={{ marginTop: 0 }}>{isTR ? 'W3C HTML5 & Tam Sayfa Düzenleme' : 'W3C HTML5 & Full Page Editing'}</h1>
-              <p style={{ color: '#94a3b8', lineHeight: 1.7 }}>
-                {isTR
-                  ? 'Herhangi bir HTML sayfasını initialHtml ile verin veya araç çubuğundaki HTML düğmesinden içe aktarın. TexidorGL, @layer texidor-content W3C CSS katmanı ile sayfanın stillerini bozmadan Google Docs kolaylığında düzenleme sunar.'
-                  : 'Pass any HTML page via initialHtml or import it from the toolbar. TexidorGL preserves semantic structure and scoped W3C CSS layers so exported HTML looks identical on your site.'}
-              </p>
-              <TexidorEditor
-                locale={lang}
-                theme={isDark ? 'dark' : 'light'}
-                initialHtml={SAMPLE_FULL_HTML_PAGE}
-                height={420}
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">W3C HTML5 &amp; CSS</span>
+                <h1 className="uxu-doc-title">{isTR ? 'W3C HTML5 & Tam Sayfa Düzenleme' : 'W3C HTML5 & Full Page Editing'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'Tam bir HTML sayfasını içe aktarın, Google Docs kolaylığında düzenleyin ve renkli HTML Kaynak modunda W3C çıktısını inceleyin.'
+                    : 'Import a full HTML page, edit with Google Docs ease, and inspect syntax-highlighted W3C HTML output.'}
+                </p>
+              </header>
+
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-config-bar">
+                  <label className="uxu-doc-config-item">
+                    <span>Görünüm:</span>
+                    <select className="uxu-doc-config-select" value={demoMode} onChange={(e) => setDemoMode(e.target.value as EditorViewMode)}>
+                      <option value="wysiwyg">Görsel (W3C)</option>
+                      <option value="html">Renkli HTML Kaynak</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="uxu-doc-stage">
+                  <TexidorEditor
+                    locale={lang}
+                    theme={effectiveDemoTheme}
+                    defaultMode={demoMode === 'html' ? 'html' : 'wysiwyg'}
+                    initialHtml={SAMPLE_FULL_HTML_PAGE}
+                    height={400}
+                  />
+                </div>
+              </div>
+
+              <HighlightedSnippet
+                language="html"
+                code={SAMPLE_FULL_HTML_PAGE}
               />
             </>
           )}
 
           {topic === 'markdown-mermaid' && (
             <>
-              <h1 style={{ marginTop: 0 }}>{isTR ? 'Markdown (GFM) & Mermaid Flowchart' : 'Markdown (GFM) & Mermaid Flowchart'}</h1>
-              <p style={{ color: '#94a3b8', lineHeight: 1.7 }}>
-                {isTR
-                  ? 'Bölünmüş (Split) modda solda görsel düzenleme yaparken sağda GFM Markdown’ı anlık güncelleyin; Mermaid bloklarında kodu düzenleyip canlı akış diyagramını izleyin.'
-                  : 'Edit visually on the left while syncing GFM Markdown live on the right, and customize interactive Mermaid flowcharts inline.'}
-              </p>
-              <TexidorEditor
-                locale={lang}
-                theme={isDark ? 'dark' : 'light'}
-                defaultMode="split"
-                height={460}
-                initialMarkdown={`## Mermaid Flowchart Demosu\n\n\`\`\`mermaid\nflowchart TD\n    Start["HTML / MD"] --> Parse["TexidorGL Parser"]\n    Parse --> Render["WebGL2 + W3C View"]\n    Render --> Publish["NPM & Web"]\n\`\`\`\n\n- **Kalın**, *italik*, \`satır içi kod\` ve tablolar tam desteklenir.`}
-              />
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">Markdown &amp; Mermaid</span>
+                <h1 className="uxu-doc-title">{isTR ? 'Renkli Markdown & Mermaid Flowchart' : 'Colored Markdown & Mermaid Flowchart'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'Bölünmüş modda sağda sözdizimi renklendirmeli GFM Markdown yazarken solda canlı Mermaid diyagramını ve W3C çıktısını anında görün.'
+                    : 'Write syntax-highlighted GFM Markdown on the right while previewing live Mermaid diagrams on the left.'}
+                </p>
+              </header>
+
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-stage">
+                  <TexidorEditor
+                    locale={lang}
+                    theme={effectiveDemoTheme}
+                    defaultMode="split"
+                    height={440}
+                    initialMarkdown={`## Mermaid Flowchart Demosu\n\n\`\`\`mermaid\nflowchart TD\n    Start["HTML / MD"] --> Parse["TexidorGL AST"]\n    Parse --> Render["WebGL2 + W3C View"]\n    Render --> Publish["NPM & Web"]\n\`\`\`\n\n- **Kalın**, *italik*, \`satır içi kod\` ve görev listeleri.`}
+                  />
+                </div>
+              </div>
             </>
           )}
 
           {topic === 'image-upload' && (
             <>
-              <h1 style={{ marginTop: 0 }}>{isTR ? 'Resim Yükleme (Base64 & Pre-Production Backend)' : 'Image Upload (Base64 & Pre-Production Backend)'}</h1>
-              <p style={{ color: '#94a3b8', lineHeight: 1.7 }}>
-                {isTR
-                  ? 'Araç çubuğundaki Görsel Yükle butonuna tıklayın: Base64 ile anında belgeye gömebilir veya Pre-Production backend endpoint’inize multipart yükleme yapabilirsiniz.'
-                  : 'Click Upload Image in the toolbar to embed instantly as Base64 or upload to your pre-production backend endpoint with progress tracking.'}
-              </p>
-              <CodeSnippet
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">{isTR ? 'Medya Yönetimi' : 'Media Pipeline'}</span>
+                <h1 className="uxu-doc-title">{isTR ? 'Resim Yükleme (Base64 & Backend)' : 'Image Upload (Base64 & Backend)'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'Aşağıdan Base64 veya Pre-Production Backend modunu seçin; editör içindeki Görsel Yükle modalı otomatik olarak seçtiğiniz yapılandırmayla açılır.'
+                    : 'Configure Base64 or Pre-Production Backend mode below; the toolbar Image Upload modal inherits your live settings.'}
+                </p>
+              </header>
+
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-config-bar">
+                  <label className="uxu-doc-config-item">
+                    <span>mode:</span>
+                    <select className="uxu-doc-config-select" value={uploadMode} onChange={(e) => setUploadMode(e.target.value as ImageUploadMode)}>
+                      <option value="base64">base64</option>
+                      <option value="backend">backend (pre-production)</option>
+                    </select>
+                  </label>
+                  {uploadMode === 'backend' && (
+                    <label className="uxu-doc-config-item" style={{ flex: 1 }}>
+                      <span>endpoint:</span>
+                      <input
+                        className="uxu-doc-config-input"
+                        style={{ flex: 1, minWidth: 220 }}
+                        value={uploadEndpoint}
+                        onChange={(e) => setUploadEndpoint(e.target.value)}
+                      />
+                    </label>
+                  )}
+                </div>
+                <div className="uxu-doc-stage">
+                  <TexidorEditor
+                    locale={lang}
+                    theme={effectiveDemoTheme}
+                    height={320}
+                    imageUpload={{ mode: uploadMode, endpoint: uploadEndpoint }}
+                    initialMarkdown={
+                      isTR
+                        ? '### Görsel Yükleme Demosu\n\nAraç çubuğundaki **Görsel** butonuna tıklayarak seçili modu (`' + uploadMode + '`) hemen test edin.'
+                        : '### Image Upload Demo\n\nClick the **Image** button in the toolbar to test `' + uploadMode + '` mode.'
+                    }
+                  />
+                </div>
+              </div>
+
+              <HighlightedSnippet
+                language="tsx"
                 code={`<TexidorEditor
   imageUpload={{
-    mode: 'backend', // veya 'base64'
-    endpoint: 'https://preprod.yourdomain.com/api/uploads',
-    headers: { Authorization: 'Bearer <token>' },
-    parseResponse: (res: any) => res.data.cdnUrl,
+    mode: '${uploadMode}',${uploadMode === 'backend' ? `\n    endpoint: '${uploadEndpoint}',\n    headers: { Authorization: 'Bearer <token>' },\n    parseResponse: (res: any) => res.data.cdnUrl,` : ''}
   }}
 />`}
-              />
-              <TexidorEditor
-                locale={lang}
-                theme={isDark ? 'dark' : 'light'}
-                height={340}
-                imageUpload={{ mode: 'base64' }}
-                initialMarkdown={
-                  isTR
-                    ? '### Görsel Yükleme Demosu\n\nÜst araç çubuğundaki **Görsel** simgesine tıklayıp Base64 veya Backend modunu test edin.'
-                    : '### Image Upload Demo\n\nClick the **Image** button in the toolbar to test Base64 or Backend upload mode.'
-                }
               />
             </>
           )}
 
           {topic === 'mcp-ai' && (
             <>
-              <h1 style={{ marginTop: 0 }}>{isTR ? 'Yerel MCP & AI Prompt ile Paragraf Düzenleme' : 'Local MCP & AI Prompt Editing'}</h1>
-              <p style={{ color: '#94a3b8', lineHeight: 1.7 }}>
-                {isTR
-                  ? 'Bir paragrafa tıklayıp Ctrl+K (veya MCP Prompt) ile niyetinizi yazın ("daha resmi yap", "özetle", "genişlet"). Yerel MCP sunucusunu başlatmak için:'
-                  : 'Focus any paragraph and press Ctrl+K (or click MCP Prompt) to describe your intent. Start the bundled local MCP server with:'}
-              </p>
-              <CodeSnippet code={`npx texidorgl-mcp\n# Local HTTP Bridge: http://127.0.0.1:4317\n# Stdio MCP Tools: get_document, get_selection, propose_edit_diff, insert_mermaid`} />
-              <TexidorEditor
-                locale={lang}
-                theme={isDark ? 'dark' : 'light'}
-                height={380}
-                initialMarkdown={
-                  isTR
-                    ? '### MCP Canlı Diff Demosu\n\nBu paragrafa tıklayın ve üstteki **MCP Prompt** butonuna basıp "daha resmi yap" veya "özetle" yazarak canlı diff kabul/reddet akışını deneyin.'
-                    : '### Live MCP Diff Demo\n\nClick this paragraph, press **MCP Prompt** above, and type "summarize" or "formalize" to try the inline Accept/Reject diff flow.'
-                }
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">Model Context Protocol (MCP)</span>
+                <h1 className="uxu-doc-title">{isTR ? 'Yerel MCP Sunucusu & AI Diff Rehberi' : 'Local MCP Server & AI Diff Guide'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'TexidorGL yerleşik bir yerel MCP sunucusuyla (Stdio JSON-RPC 2.0 + HTTP Köprüsü) gelir. Bir paragrafı seçip Ctrl+K ile niyetinizi yazın; Antigravity, Claude Desktop veya Cursor üzerinden canlı Diff alın.'
+                    : 'TexidorGL bundles a local MCP server (Stdio JSON-RPC 2.0 + HTTP Bridge) so Antigravity, Claude Desktop, or Cursor can read and edit selected paragraphs with inline visual diffs.'}
+                </p>
+              </header>
+
+              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '1. Yerel MCP Sunucusunu Başlatma' : '1. Start the Local MCP Server'}</h3>
+              <HighlightedSnippet
+                language="bash"
+                code={`# Varsayilan port 4317 uzerinden Stdio + HTTP koprusunu baslatir
+npx texidorgl-mcp
+
+# Ozel port ile baslatmak icin:
+TEXIDORGL_MCP_PORT=${mcpPort} npx texidorgl-mcp`}
+              />
+
+              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '2. Antigravity / Claude Desktop / Cursor MCP Yapılandırması' : '2. Antigravity / Claude Desktop / Cursor MCP Config'}</h3>
+              <HighlightedSnippet
+                language="json"
+                code={`{
+  "mcpServers": {
+    "texidorgl": {
+      "command": "npx",
+      "args": ["-y", "texidorgl-mcp"],
+      "env": {
+        "TEXIDORGL_MCP_PORT": "${mcpPort}"
+      }
+    }
+  }
+}`}
+              />
+
+              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '3. MCP Araçları (Tools) ve HTTP Köprü Uçları' : '3. MCP Tools & HTTP Bridge Endpoints'}</h3>
+              <div className="portal-card" style={{ padding: 0, overflowX: 'auto' }}>
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>{isTR ? 'Araç / Uç Nokta' : 'Tool / Endpoint'}</th>
+                      <th>{isTR ? 'Protokol' : 'Protocol'}</th>
+                      <th>{isTR ? 'Açıklama' : 'Description'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>get_document</code></td>
+                      <td>MCP Stdio</td>
+                      <td>{isTR ? 'Aktif belgenin tüm blok AST yapısını ve customCss bilgisini döner.' : 'Returns full document AST blocks and customCss.'}</td>
+                    </tr>
+                    <tr>
+                      <td><code>get_selection</code></td>
+                      <td>MCP Stdio</td>
+                      <td>{isTR ? 'Editörde seçili olan blockId ve metni döner.' : 'Returns active blockId and selected text.'}</td>
+                    </tr>
+                    <tr>
+                      <td><code>propose_edit_diff</code></td>
+                      <td>MCP Stdio</td>
+                      <td>{isTR ? 'Seçili paragraf için Kabul/Reddet onaylı satır içi Diff önerisi kuyruğa alır.' : 'Queues an inline Accept/Reject diff proposal for the selected block.'}</td>
+                    </tr>
+                    <tr>
+                      <td><code>insert_mermaid</code></td>
+                      <td>MCP Stdio</td>
+                      <td>{isTR ? 'Belgeye yeni bir Mermaid diyagram bloğu ekler.' : 'Inserts a new Mermaid diagram block into the document.'}</td>
+                    </tr>
+                    <tr>
+                      <td><code>GET /health</code></td>
+                      <td>HTTP :{mcpPort}</td>
+                      <td>{isTR ? 'Yerel MCP köprüsünün canlılık durumunu kontrol eder.' : 'Health check endpoint for the browser editor.'}</td>
+                    </tr>
+                    <tr>
+                      <td><code>POST /edit-selection</code></td>
+                      <td>HTTP :{mcpPort}</td>
+                      <td>{isTR ? 'Seçili metin + niyet promptu ile önerilen düzenlemeyi döner.' : 'Transforms selected text according to user intent prompt.'}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '4. Özel LLM / Gemini Backend Bağlama & Canlı Demo' : '4. Custom LLM / Gemini Handler & Live Demo'}</h3>
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-config-bar">
+                  <label className="uxu-doc-config-item">
+                    <span>MCP Port:</span>
+                    <input
+                      className="uxu-doc-config-input"
+                      style={{ width: 80 }}
+                      value={mcpPort}
+                      onChange={(e) => setMcpPort(e.target.value)}
+                    />
+                  </label>
+                  <span style={{ color: 'var(--uxu-text-muted)' }}>
+                    endpoint: <code>http://127.0.0.1:{mcpPort}</code>
+                  </span>
+                </div>
+                <div className="uxu-doc-stage">
+                  <TexidorEditor
+                    locale={lang}
+                    theme={effectiveDemoTheme}
+                    mcp={{ endpoint: `http://127.0.0.1:${mcpPort}` }}
+                    height={360}
+                    initialMarkdown={
+                      isTR
+                        ? '### Canlı MCP Diff Demosu\n\nBu paragrafa tıklayın ve üstteki **MCP Prompt** (veya `Ctrl+K`) ile *"daha resmi yap"*, *"özetle"* veya *"genişlet"* yazarak streaming diff deneyimini test edin.'
+                        : '### Live MCP Diff Demo\n\nFocus this paragraph, press **MCP Prompt** (`Ctrl+K`), and type *"summarize"* or *"formalize"* to test the inline diff.'
+                    }
+                  />
+                </div>
+              </div>
+
+              <HighlightedSnippet
+                language="tsx"
+                code={`<TexidorEditor
+  mcp={{
+    endpoint: 'http://127.0.0.1:${mcpPort}',
+    // Opsiyonel: Kendi Gemini / LLM sunucunuzu dogrudan baglayabilirsiniz
+    customHandler: async ({ prompt, selectedText }) => {
+      const res = await fetch('/api/ai-edit', {
+        method: 'POST',
+        body: JSON.stringify({ prompt, selectedText }),
+      });
+      const data = await res.json();
+      return data.proposedText;
+    },
+  }}
+/>`}
               />
             </>
           )}
 
           {topic === 'collaboration' && (
             <>
-              <h1 style={{ marginTop: 0 }}>{isTR ? 'Yjs CRDT Çoklu Çalışma & Plugin SDK' : 'Yjs CRDT Collaboration & Plugin SDK'}</h1>
-              <p style={{ color: '#94a3b8', lineHeight: 1.7 }}>
-                {isTR
-                  ? 'Aynı tarayıcıda bu sayfayı ikinci bir sekmede açıp aşağıdaki editöre yazın — Yjs CRDT + BroadcastChannel sayesinde değişiklikler anlık senkronize olur. Üretim için collabWsUrl eklemeniz yeterlidir.'
-                  : 'Open this page in a second browser tab and type below — Yjs CRDT + BroadcastChannel syncs edits and peer presence instantly. Add collabWsUrl for production multiplayer.'}
-              </p>
-              <CodeSnippet
-                code={`<TexidorEditor
-  collabRoom="team-doc-42"
-  collabUserName="Ümit"
-  collabWsUrl="wss://collab.yourdomain.com"
-  plugins={[{
-    name: 'timestamp-plugin',
-    toolbarItems: [{ id: 'ts', label: '+ Tarih', onClick: () => {} }]
-  }]}
-/>`}
-              />
-              <TexidorEditor
-                locale={lang}
-                theme={isDark ? 'dark' : 'light'}
-                collabRoom="texidorgl-docs-sync-room"
-                height={360}
-                initialMarkdown={
-                  isTR
-                    ? '### Canlı CRDT Odası (`texidorgl-docs-sync-room`)\n\nBu sayfayı ikinci bir sekmede açıp buraya yazın; canlı senkronizasyonu anında görün!'
-                    : '### Live CRDT Room (`texidorgl-docs-sync-room`)\n\nOpen this page in a second tab and type here to watch real-time Yjs CRDT sync!'
-                }
-              />
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">Yjs CRDT &amp; Plugin SDK</span>
+                <h1 className="uxu-doc-title">{isTR ? 'CRDT Çoklu Çalışma & Plugin SDK' : 'CRDT Collaboration & Plugin SDK'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'Oda adını ve kullanıcı adınızı aşağıdan ayarlayın, ardından bu sayfayı ikinci sekmede açıp anlık senkronizasyonu test edin.'
+                    : 'Configure room ID and display name below, then open a second tab to experience real-time Yjs CRDT sync.'}
+                </p>
+              </header>
+
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-config-bar">
+                  <label className="uxu-doc-config-item">
+                    <span>collabRoom:</span>
+                    <input className="uxu-doc-config-input" value={collabRoom} onChange={(e) => setCollabRoom(e.target.value)} />
+                  </label>
+                  <label className="uxu-doc-config-item">
+                    <span>collabUserName:</span>
+                    <input className="uxu-doc-config-input" style={{ width: 110 }} value={collabUser} onChange={(e) => setCollabUser(e.target.value)} />
+                  </label>
+                  <button
+                    type="button"
+                    className="tx-mini-btn"
+                    onClick={() => window.open(window.location.href, '_blank', 'noopener,noreferrer')}
+                  >
+                    <ExternalLink size={12} />
+                    {isTR ? 'Yeni Sekmede Test Et' : 'Open Sync Tab'}
+                  </button>
+                </div>
+                <div className="uxu-doc-stage">
+                  <TexidorEditor
+                    key={`${collabRoom}-${collabUser}`}
+                    locale={lang}
+                    theme={effectiveDemoTheme}
+                    collabRoom={collabRoom}
+                    collabUserName={collabUser}
+                    height={350}
+                    initialMarkdown={`### Canlı CRDT Odası: \`${collabRoom}\`\n\nİkinci sekmede yazdığınız her değişiklik Yjs CRDT ile anlık olarak buraya yansır.`}
+                  />
+                </div>
+              </div>
             </>
           )}
 
           {topic === 'i18n-css' && (
             <>
-              <h1 style={{ marginTop: 0 }}>{isTR ? 'Çoklu Dil (i18n) & Modern W3C CSS' : 'i18n & Modern W3C CSS'}</h1>
-              <p style={{ color: '#94a3b8', lineHeight: 1.7 }}>
-                {isTR
-                  ? 'TexidorGL yerleşik Türkçe (tr) ve İngilizce (en) desteğiyle gelir. registerLocale ile yeni diller ekleyebilir, @layer texidor-content katmanıyla kendi CSS tasarım sisteminizi çakışmasız entegre edebilirsiniz.'
-                  : 'TexidorGL ships with Turkish (tr) and English (en) locales. Register custom languages via registerLocale and override @layer texidor-content cleanly.'}
-              </p>
-              <CodeSnippet
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">i18n &amp; Modern CSS</span>
+                <h1 className="uxu-doc-title">{isTR ? 'Çoklu Dil (i18n) & Modern W3C CSS' : 'i18n & Modern W3C CSS'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'Editör dilini ve temasını canlı değiştirerek tüm araç çubuğu, modal ve ARIA etiketlerinin anında güncellendiğini görün.'
+                    : 'Toggle editor locale and theme live to see every toolbar tooltip, modal, and ARIA label update immediately.'}
+                </p>
+              </header>
+
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-config-bar">
+                  <label className="uxu-doc-config-item">
+                    <span>locale:</span>
+                    <select className="uxu-doc-config-select" value={demoLocale} onChange={(e) => setDemoLocale(e.target.value as 'tr' | 'en')}>
+                      <option value="tr">tr (Türkçe)</option>
+                      <option value="en">en (English)</option>
+                    </select>
+                  </label>
+                  <label className="uxu-doc-config-item">
+                    <span>theme:</span>
+                    <select className="uxu-doc-config-select" value={demoThemeOverride} onChange={(e) => setDemoThemeOverride(e.target.value as 'inherit' | 'dark' | 'light')}>
+                      <option value="inherit">inherit</option>
+                      <option value="dark">dark</option>
+                      <option value="light">light</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="uxu-doc-stage">
+                  <TexidorEditor
+                    locale={demoLocale}
+                    theme={effectiveDemoTheme}
+                    height={320}
+                    initialMarkdown={
+                      demoLocale === 'tr'
+                        ? '### Türkçe Arayüz Aktif\n\n`registerLocale()` ile Almanca, Fransızca veya Arapça (RTL) dahil istediğiniz dili ekleyebilirsiniz.'
+                        : '### English Interface Active\n\nUse `registerLocale()` to add German, French, Arabic (RTL), or any custom dictionary.'
+                    }
+                  />
+                </div>
+              </div>
+
+              <HighlightedSnippet
+                language="tsx"
                 code={`import { registerLocale, TexidorEditor } from 'texidorgl';
 
 registerLocale('de', {
@@ -359,10 +719,30 @@ registerLocale('de', {
   mcpPrompt: 'Mit MCP bearbeiten',
 });
 
-<TexidorEditor locale="de" theme="light" />`}
+<TexidorEditor locale="${demoLocale}" theme="${effectiveDemoTheme}" />`}
               />
             </>
           )}
+
+          <footer className="uxu-doc-nav-footer">
+            {prevItem ? (
+              <button type="button" className="uxu-doc-nav-card" onClick={() => onSelectTopic(prevItem.id)}>
+                <span style={{ fontSize: 11, color: 'var(--uxu-text-muted)' }}>← {isTR ? 'Önceki' : 'Previous'}</span>
+                <strong style={{ fontSize: 13.5 }}>{prevItem.label}</strong>
+              </button>
+            ) : <span />}
+            {nextItem && (
+              <button
+                type="button"
+                className="uxu-doc-nav-card"
+                style={{ textAlign: 'right', alignItems: 'flex-end' }}
+                onClick={() => onSelectTopic(nextItem.id)}
+              >
+                <span style={{ fontSize: 11, color: 'var(--uxu-text-muted)' }}>{isTR ? 'Sonraki' : 'Next'} →</span>
+                <strong style={{ fontSize: 13.5 }}>{nextItem.label}</strong>
+              </button>
+            )}
+          </footer>
         </article>
       </div>
     </div>

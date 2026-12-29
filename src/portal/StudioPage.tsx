@@ -1,7 +1,8 @@
 import React from 'react';
-import { ArrowLeft, BookOpen, Globe, Layers, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, BookOpen, Moon, Sun } from 'lucide-react';
 import { TexidorEditor } from '../editor';
 import { HERO_DEMO_MARKDOWN_EN, HERO_DEMO_MARKDOWN_TR } from './demoContent';
+import { TexidorGLLogo } from './TexidorGLLogo';
 
 export interface StudioPageProps {
   isDark: boolean;
@@ -24,7 +25,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
 
   return (
     <div
-      className={`portal-root ${isDark ? '' : 'portal-light'}`}
+      className={`portal-root portal-grid-bg ${isDark ? '' : 'portal-light'}`}
       style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}
     >
       <header className="portal-header">
@@ -35,7 +36,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
               {isTR ? 'Ana Sayfa' : 'Home'}
             </button>
             <div className="portal-brand" onClick={onGoHome}>
-              <Layers size={18} color="#6366f1" />
+              <TexidorGLLogo size={28} />
               <span>TexidorGL Studio</span>
             </div>
           </div>
@@ -45,10 +46,22 @@ export const StudioPage: React.FC<StudioPageProps> = ({
               <BookOpen size={14} />
               {isTR ? 'Dokümanlar' : 'Docs'}
             </button>
-            <button type="button" className="portal-btn" onClick={onToggleLang}>
-              <Globe size={14} />
-              {lang.toUpperCase()}
-            </button>
+            <div className="portal-lang-switch" role="group" aria-label="Language">
+              <button
+                type="button"
+                className={`portal-lang-btn ${lang === 'tr' ? 'is-active' : ''}`}
+                onClick={() => lang !== 'tr' && onToggleLang()}
+              >
+                TR
+              </button>
+              <button
+                type="button"
+                className={`portal-lang-btn ${lang === 'en' ? 'is-active' : ''}`}
+                onClick={() => lang !== 'en' && onToggleLang()}
+              >
+                EN
+              </button>
+            </div>
             <button type="button" className="portal-btn" onClick={onToggleTheme}>
               {isDark ? <Sun size={14} /> : <Moon size={14} />}
             </button>
@@ -56,7 +69,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
         </div>
       </header>
 
-      <div style={{ flex: 1, padding: 14, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div style={{ flex: 1, padding: 12, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <TexidorEditor
           key={lang}
           locale={lang}

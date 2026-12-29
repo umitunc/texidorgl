@@ -35,6 +35,7 @@ import {
   McpPromptPanel,
 } from './EditorModals';
 import { TexidorToolbar, type EditorViewMode } from './TexidorToolbar';
+import { SyntaxCodeEditor } from './SyntaxCodeEditor';
 import { WebGLCanvasSurface } from './WebGLCanvasSurface';
 import './texidor.css';
 
@@ -94,6 +95,7 @@ export const TexidorEditor: React.FC<TexidorEditorProps> = ({
 
   const [doc, setDoc] = useState<TexidorDocument>(() => modelRef.current!.getDocument());
   const [mode, setMode] = useState<EditorViewMode>(defaultMode);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [backendChoice, setBackendChoice] = useState<'webgl2' | 'webgpu'>(preferredBackend);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(
     () => modelRef.current!.getDocument().blocks[0]?.id || null
@@ -173,9 +175,21 @@ export const TexidorEditor: React.FC<TexidorEditorProps> = ({
     void checkLocalMcpHealth(mcp?.endpoint).then((st) => setMcpConnected(st.connected));
   }, [showMcpBar, mcp?.endpoint]);
 
+  useEffect(() => {
+    setMode(defaultMode);
+  }, [defaultMode]);
+
+  useEffect(() => {
+    setBackendChoice(preferredBackend);
+  }, [preferredBackend]);
+
   // Global editor shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false);
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setShowMcpBar((v) => !v);
@@ -186,7 +200,7 @@ export const TexidorEditor: React.FC<TexidorEditorProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [isFullscreen]);
 
   const handleInsertBlock = useCallback(
     (type: BlockType, extra: Record<string, unknown> = {}) => {
@@ -279,8 +293,8 @@ export const TexidorEditor: React.FC<TexidorEditorProps> = ({
 
   return (
     <div
-      className={`tx-shell ${isDark ? '' : 'tx-light'}`}
-      style={{ height: typeof height === 'number' ? `${height}px` : height }}
+      className={`tx-shell ${isDark ? '' : 'tx-light'} ${isFullscreen ? 'tx-fullscreen' : ''}`}
+      style={{ height: isFullscreen ? '100vh' : typeof height === 'number' ? `${height}px` : height }}
     >
       {doc.customCss && <style>{doc.customCss}</style>}
 
@@ -289,8 +303,10 @@ export const TexidorEditor: React.FC<TexidorEditorProps> = ({
         messages={messages}
         canUndo={modelRef.current!.canUndo()}
         canRedo={modelRef.current!.canRedo()}
+        isFullscreen={isFullscreen}
         pluginActions={pluginManagerRef.current.getToolbarItems()}
         onModeChange={setMode}
+        onToggleFullscreen={() => setIsFullscreen((v) => !v)}
         onUndo={() => modelRef.current?.undo()}
         onRedo={() => modelRef.current?.redo()}
         onFormatInline={handleFormatInline}
@@ -411,32 +427,28 @@ export const TexidorEditor: React.FC<TexidorEditorProps> = ({
 
         {(mode === 'markdown' || mode === 'split') && (
           <div className={mode === 'split' ? 'tx-split-pane' : 'tx-editor-pane'} style={{ padding: 0 }}>
-            <textarea
-              className="tx-code-editor"
+            <SyntaxCodeEditor
               value={rawMarkdown}
+              language="markdown"
               readOnly={readOnly}
-              onChange={(e) => {
-                const nextMd = e.target.value;
+              onChange={(nextMd) => {
                 setRawMarkdown(nextMd);
                 modelRef.current?.replaceDocument(parseMarkdownToDocument(nextMd, doc.title));
               }}
-              spellCheck={false}
             />
           </div>
         )}
 
         {mode === 'html' && (
           <div className="tx-editor-pane" style={{ padding: 0 }}>
-            <textarea
-              className="tx-code-editor"
+            <SyntaxCodeEditor
               value={rawHtml}
+              language="html"
               readOnly={readOnly}
-              onChange={(e) => {
-                const nextHtml = e.target.value;
+              onChange={(nextHtml) => {
                 setRawHtml(nextHtml);
                 modelRef.current?.replaceDocument(parseHTMLToDocument(nextHtml, doc.title));
               }}
-              spellCheck={false}
             />
           </div>
         )}

@@ -7,9 +7,7 @@ import {
   Cpu,
   FileCode2,
   GitBranch,
-  Globe,
   Image as ImageIcon,
-  Layers,
   Moon,
   Sparkles,
   Sun,
@@ -18,6 +16,7 @@ import {
 } from 'lucide-react';
 import { TexidorEditor } from '../editor';
 import { HERO_DEMO_MARKDOWN_EN, HERO_DEMO_MARKDOWN_TR } from './demoContent';
+import { TexidorGLLogo } from './TexidorGLLogo';
 
 export interface LandingPageProps {
   isDark: boolean;
@@ -58,16 +57,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       icon: <FileCode2 size={18} />,
       title: isTR ? 'W3C HTML5 & Google Docs Deneyimi' : 'W3C HTML5 & Google Docs UX',
       desc: isTR
-        ? 'Mevcut bir HTML sayfasını içe aktarıp Google Docs kolaylığında düzenleyin; @layer texidor-content ile hedef web sayfasında sıfır sapma.'
+        ? 'Mevcut HTML sayfasını içe aktarıp Google Docs kolaylığında düzenleyin; @layer texidor-content ile hedef sayfada sıfır sapma.'
         : 'Import any full HTML page and edit like Google Docs; @layer texidor-content guarantees zero visual drift on your site.',
       topic: 'html-w3c',
     },
     {
       icon: <GitBranch size={18} />,
-      title: isTR ? 'Markdown (GFM) & Mermaid' : 'Markdown (GFM) & Mermaid',
+      title: isTR ? 'Renkli Kod, Markdown & Mermaid' : 'Colored Code, Markdown & Mermaid',
       desc: isTR
-        ? 'Çift yönlü GFM Markdown desteği ve dahili canlı Mermaid Flowchart/Sequence/State diyagram editörü.'
-        : 'Bidirectional GFM Markdown engine plus built-in live Mermaid Flowchart/Sequence/State diagram editor.',
+        ? 'Sözdizimi renklendirmeli HTML/Markdown/Kod editörü, tam ekran modu ve canlı Mermaid Flowchart diyagramları.'
+        : 'Syntax-highlighted HTML/Markdown/Code editor, fullscreen mode, and live interactive Mermaid flowcharts.',
       topic: 'markdown-mermaid',
     },
     {
@@ -97,18 +96,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   ];
 
   return (
-    <div
-      className={`portal-root ${isDark ? '' : 'portal-light'}`}
-      style={{
-        backgroundImage: isDark
-          ? 'radial-gradient(ellipse 90% 50% at 50% -8%, rgba(14, 165, 233, 0.16) 0%, rgba(99, 102, 241, 0.22) 35%, rgba(6, 7, 11, 0) 80%)'
-          : 'radial-gradient(ellipse 85% 48% at 50% -5%, rgba(14, 165, 233, 0.1) 0%, rgba(99, 102, 241, 0.12) 35%, rgba(250, 249, 254, 0) 85%)',
-      }}
-    >
+    <div className={`portal-root portal-grid-bg ${isDark ? '' : 'portal-light'}`}>
       <header className="portal-header">
         <div className="portal-header-inner">
           <div className="portal-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <Layers size={20} color="#6366f1" />
+            <TexidorGLLogo size={30} />
             <span>TexidorGL</span>
             <span className="portal-brand-badge">v{__TEXIDORGL_VERSION__}</span>
           </div>
@@ -122,10 +114,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {isTR ? 'Studio’yu Aç' : 'Open Studio'}
               <ArrowRight size={14} />
             </button>
-            <button type="button" className="portal-btn" onClick={onToggleLang} aria-label="Language">
-              <Globe size={14} />
-              {lang.toUpperCase()}
-            </button>
+            <div className="portal-lang-switch" role="group" aria-label="Language">
+              <button
+                type="button"
+                className={`portal-lang-btn ${lang === 'tr' ? 'is-active' : ''}`}
+                onClick={() => lang !== 'tr' && onToggleLang()}
+              >
+                TR
+              </button>
+              <button
+                type="button"
+                className={`portal-lang-btn ${lang === 'en' ? 'is-active' : ''}`}
+                onClick={() => lang !== 'en' && onToggleLang()}
+              >
+                EN
+              </button>
+            </div>
             <button type="button" className="portal-btn" onClick={onToggleTheme} aria-label="Theme">
               {isDark ? <Sun size={14} /> : <Moon size={14} />}
             </button>
@@ -134,20 +138,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </header>
 
       <main className="portal-container">
-        <section style={{ textAlign: 'center', maxWidth: 820, margin: '0 auto 36px' }}>
+        <section className="portal-section" style={{ textAlign: 'center', maxWidth: 800, margin: '0 auto 24px' }}>
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 8,
-              padding: '5px 12px',
+              gap: 7,
+              padding: '4px 11px',
               borderRadius: 999,
               border: '1px solid rgba(99, 102, 241, 0.35)',
-              background: 'rgba(99, 102, 241, 0.12)',
+              background: 'var(--uxu-primary-container)',
               fontSize: 12,
               fontWeight: 700,
-              color: isDark ? '#a5b4fc' : '#4f46e5',
-              marginBottom: 16,
+              color: 'var(--uxu-primary)',
+              marginBottom: 12,
             }}
           >
             <Sparkles size={13} />
@@ -158,11 +162,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <h1
             style={{
-              fontSize: 'clamp(2.1rem, 4.6vw, 3.5rem)',
+              fontSize: 'clamp(1.95rem, 4.2vw, 3.1rem)',
               fontWeight: 800,
               lineHeight: 1.12,
               letterSpacing: '-0.03em',
-              margin: '0 0 16px',
+              margin: '0 0 12px',
             }}
           >
             {isTR
@@ -172,41 +176,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <p
             style={{
-              fontSize: 16.5,
-              lineHeight: 1.65,
-              color: isDark ? '#94a3b8' : '#475569',
-              margin: '0 0 24px',
+              fontSize: 15.5,
+              lineHeight: 1.6,
+              color: 'var(--uxu-text-secondary)',
+              margin: '0 0 18px',
             }}
           >
             {isTR
-              ? 'W3C CSS uyumluluğu, çift yönlü Markdown & Mermaid flowchart editörü, Base64/Backend resim yükleme, Yjs CRDT işbirliği ve seçili paragrafı yerel MCP ile düzenleme gücü tek bir React paketinde.'
-              : 'W3C CSS fidelity, bidirectional Markdown & Mermaid flowchart editing, Base64/Backend image upload, Yjs CRDT multiplayer, and local MCP prompt editing in one React package.'}
+              ? 'W3C CSS uyumluluğu, renkli kod & çift yönlü Markdown + Mermaid editörü, Base64/Backend resim yükleme, Yjs CRDT işbirliği ve yerel MCP prompt düzenleme tek React paketinde.'
+              : 'W3C CSS fidelity, syntax-colored HTML/Markdown & Mermaid editing, Base64/Backend upload, Yjs CRDT multiplayer, and local MCP prompt editing in one React package.'}
           </p>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="portal-btn portal-btn-primary"
               onClick={onOpenStudio}
-              style={{ height: 42, padding: '0 20px', fontSize: 14 }}
+              style={{ height: 39, padding: '0 18px', fontSize: 13.5 }}
             >
               {isTR ? 'Tam Ekran Studio' : 'Launch Full Studio'}
-              <ArrowRight size={15} />
+              <ArrowRight size={14} />
             </button>
             <button
               type="button"
               className="portal-btn"
               onClick={() => onOpenDocs('getting-started')}
-              style={{ height: 42, padding: '0 18px', fontSize: 14 }}
+              style={{ height: 39, padding: '0 16px', fontSize: 13.5 }}
             >
-              <BookOpen size={15} />
+              <BookOpen size={14} />
               {isTR ? 'Dokümanlar & Demolar' : 'Docs & Live Demos'}
             </button>
             <button
               type="button"
               className="portal-btn"
               onClick={copyInstall}
-              style={{ height: 42, fontFamily: '"JetBrains Mono", monospace', fontSize: 13 }}
+              style={{ height: 39, fontFamily: 'var(--uxu-font-mono)', fontSize: 12.5 }}
             >
               <Terminal size={14} />
               npm install texidorgl
@@ -215,32 +219,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
-        <section style={{ marginBottom: 64 }}>
+        <section className="portal-section">
           <TexidorEditor
             key={lang}
             initialMarkdown={isTR ? HERO_DEMO_MARKDOWN_TR : HERO_DEMO_MARKDOWN_EN}
             locale={lang}
             theme={isDark ? 'dark' : 'light'}
             collabRoom="texidorgl-landing-demo"
-            height={540}
+            height={520}
           />
         </section>
 
-        <section style={{ marginBottom: 64 }}>
-          <h2 style={{ fontSize: 28, fontWeight: 800, marginBottom: 20, letterSpacing: '-0.02em' }}>
+        <section className="portal-section">
+          <h2 style={{ fontSize: 23, fontWeight: 800, margin: '0 0 14px', letterSpacing: '-0.02em' }}>
             {isTR ? 'Öne Çıkan Yetenekler' : 'Core Capabilities'}
           </h2>
           <div className="portal-grid-3">
             {features.map((f) => (
               <div
                 key={f.title}
-                className="portal-card"
-                style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 10 }}
+                className="portal-card portal-card-hover"
+                style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8 }}
                 onClick={() => onOpenDocs(f.topic)}
               >
-                <div style={{ color: '#6366f1' }}>{f.icon}</div>
-                <strong style={{ fontSize: 16 }}>{f.title}</strong>
-                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: isDark ? '#94a3b8' : '#475569' }}>
+                <div style={{ color: 'var(--uxu-primary)' }}>{f.icon}</div>
+                <strong style={{ fontSize: 15 }}>{f.title}</strong>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--uxu-text-secondary)' }}>
                   {f.desc}
                 </p>
               </div>
@@ -248,8 +252,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
-        <section className="portal-card" style={{ marginBottom: 48, overflowX: 'auto' }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginTop: 0 }}>
+        <section className="portal-section portal-card" style={{ overflowX: 'auto' }}>
+          <h2 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 10px' }}>
             {isTR ? 'Modern Editörler Karşılaştırması' : 'Modern Editor Comparison'}
           </h2>
           <table className="docs-table">
@@ -272,7 +276,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </tr>
               <tr>
                 <td>HTML + Markdown + Mermaid</td>
-                <td>✅ {isTR ? 'Hepsi Bir Arada' : 'All-in-One'}</td>
+                <td>✅ {isTR ? 'Renkli & Canlı' : 'Colored & Live'}</td>
                 <td>⚠️ {isTR ? 'Eklenti' : 'Plugins'}</td>
                 <td>⚠️ {isTR ? 'Özel Kod' : 'Custom'}</td>
                 <td>⚠️ {isTR ? 'Eklenti' : 'Plugins'}</td>
@@ -305,10 +309,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <footer
           style={{
             textAlign: 'center',
-            padding: '24px 0',
-            fontSize: 13,
-            color: isDark ? '#64748b' : '#64748b',
-            borderTop: '1px solid rgba(148, 163, 184, 0.14)',
+            padding: '18px 0 6px',
+            fontSize: 12.5,
+            color: 'var(--uxu-text-muted)',
+            borderTop: '1px solid var(--uxu-border-subtle)',
           }}
         >
           TexidorGL v{__TEXIDORGL_VERSION__} · MIT License · Trunçgil Teknoloji ·{' '}

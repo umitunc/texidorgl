@@ -1,0 +1,41 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="tx_clip">
+      <rect x="10" y="10" width="100" height="100" rx="26" />
+    </clipPath>
+    <linearGradient id="tx_back" x1="12" y1="10" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312E81" />
+      <stop offset="50%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="tx_mid" x1="100" y1="18" x2="18" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7" />
+      <stop offset="48%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="tx_front" x1="106" y1="28" x2="18" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="42%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="tx_tbar" x1="26" y1="26" x2="94" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0F9FF" />
+      <stop offset="55%" stop-color="#BAE6FD" />
+      <stop offset="100%" stop-color="#C4B5FD" />
+    </linearGradient>
+    <linearGradient id="tx_rim" x1="106" y1="30" x2="16" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.95" />
+      <stop offset="55%" stop-color="#A5B4FC" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.08" />
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tx_clip)">
+    <rect x="10" y="10" width="100" height="100" rx="26" fill="url(#tx_back)" />
+    <path d="M10 66C24 68 36 60 48 44L64 22C70 14 78 10 88 10H110V110H10V66Z" fill="url(#tx_mid)" />
+    <path d="M10 86C28 89 44 80 58 62L74 40C80 32 88 28 98 28H110V110H10V86Z" fill="url(#tx_front)" />
+    <path d="M12 86.5C28 89.2 44 80.5 58 62.5L74 40.5C80 32.5 88 28.8 98 28.8H109" stroke="url(#tx_rim)" stroke-width="1.6" stroke-linecap="round" />
+    <rect x="28" y="29" width="64" height="13" rx="6.5" fill="url(#tx_tbar)" />
+    <rect x="53.5" y="42" width="13" height="48" rx="6.5" fill="url(#tx_tbar)" />
+    <circle cx="84" cy="80" r="7" fill="#34D399" />
+  </g>
+</svg>

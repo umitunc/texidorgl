@@ -15,6 +15,8 @@ import {
   Italic,
   List,
   ListOrdered,
+  Maximize2,
+  Minimize2,
   Minus,
   Quote,
   Redo2,
@@ -36,8 +38,10 @@ export interface TexidorToolbarProps {
   messages: TexidorMessages;
   canUndo: boolean;
   canRedo: boolean;
+  isFullscreen: boolean;
   pluginActions: ToolbarActionItem[];
   onModeChange: (mode: EditorViewMode) => void;
+  onToggleFullscreen: () => void;
   onUndo: () => void;
   onRedo: () => void;
   onFormatInline: (cmd: string) => void;
@@ -56,8 +60,10 @@ export const TexidorToolbar: React.FC<TexidorToolbarProps> = ({
   messages,
   canUndo,
   canRedo,
+  isFullscreen,
   pluginActions,
   onModeChange,
+  onToggleFullscreen,
   onUndo,
   onRedo,
   onFormatInline,
@@ -202,6 +208,15 @@ export const TexidorToolbar: React.FC<TexidorToolbarProps> = ({
         </button>
         <button type="button" className="tx-btn" onClick={onExportMarkdown} title={messages.exportMarkdown}>
           <Download size={14} />
+        </button>
+        <button
+          type="button"
+          className={`tx-btn ${isFullscreen ? 'tx-active' : ''}`}
+          onClick={onToggleFullscreen}
+          title={isFullscreen ? 'Tam Ekrandan Çık (Esc)' : 'Tam Ekran'}
+          aria-label="Fullscreen"
+        >
+          {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
         </button>
       </div>
 

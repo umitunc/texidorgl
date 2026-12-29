@@ -4,6 +4,8 @@ import type { TexidorBlock } from '../core/types';
 import type { CollabPeer } from '../modules/CollaborationManager';
 import type { TexidorMessages } from '../modules/i18n';
 import { MermaidBlock } from '../modules/MermaidBlock';
+import { SyntaxCodeEditor } from './SyntaxCodeEditor';
+import type { HighlightLang } from './SyntaxHighlighter';
 
 export interface BlockItemProps {
   block: TexidorBlock;
@@ -231,12 +233,12 @@ export const BlockItem: React.FC<BlockItemProps> = ({
               <span>{block.language || 'typescript'}</span>
               <span>Code</span>
             </div>
-            <textarea
+            <SyntaxCodeEditor
               value={block.text}
+              language={(block.language as HighlightLang) || 'typescript'}
               readOnly={readOnly}
-              rows={Math.max(3, block.text.split('\n').length)}
-              onChange={(e) => onUpdate(block.id, { text: e.target.value })}
-              spellCheck={false}
+              minHeight={Math.max(96, block.text.split('\n').length * 24 + 28)}
+              onChange={(next) => onUpdate(block.id, { text: next })}
             />
           </div>
         ) : block.type === 'image' ? (
