@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   Copy,
   Cpu,
   ExternalLink,
@@ -8,6 +9,7 @@ import {
   GitBranch,
   Globe,
   Image as ImageIcon,
+  Menu,
   Moon,
   Pencil,
   Rocket,
@@ -91,6 +93,7 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
 }) => {
   const isTR = lang === 'tr';
   const [searchQuery, setSearchQuery] = useState('');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Interactive per-feature settings state
   const [demoMode, setDemoMode] = useState<EditorViewMode>('wysiwyg');
@@ -192,32 +195,56 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
 
       <div className="uxu-docs-container">
         <aside className="uxu-docs-sidebar">
-          <div className="uxu-docs-search-wrap">
-            <Search size={14} className="uxu-docs-search-icon" />
-            <input
-              className="uxu-docs-search-input"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isTR ? 'Dokümanlarda ara...' : 'Search docs...'}
+          <button
+            type="button"
+            className="uxu-docs-mobile-toggle"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-expanded={mobileNavOpen}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <Menu size={15} />
+              <span>{flatItems[currentIdx]?.label || (isTR ? 'Menü' : 'Menu')}</span>
+            </span>
+            <ChevronDown
+              size={15}
+              style={{
+                transform: mobileNavOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.16s ease',
+              }}
             />
-          </div>
+          </button>
 
-          {filteredGroups.map((group) => (
-            <div key={group.label} className="uxu-docs-group">
-              <div className="uxu-docs-group-label">{group.label}</div>
-              {group.items.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`uxu-docs-nav-link ${topic === item.id ? 'is-active' : ''}`}
-                  onClick={() => onSelectTopic(item.id)}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </button>
-              ))}
+          <div className={`uxu-docs-sidebar-body ${mobileNavOpen ? '' : 'is-collapsed'}`}>
+            <div className="uxu-docs-search-wrap">
+              <Search size={14} className="uxu-docs-search-icon" />
+              <input
+                className="uxu-docs-search-input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={isTR ? 'Dokümanlarda ara...' : 'Search docs...'}
+              />
             </div>
-          ))}
+
+            {filteredGroups.map((group) => (
+              <div key={group.label} className="uxu-docs-group">
+                <div className="uxu-docs-group-label">{group.label}</div>
+                {group.items.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`uxu-docs-nav-link ${topic === item.id ? 'is-active' : ''}`}
+                    onClick={() => {
+                      onSelectTopic(item.id);
+                      setMobileNavOpen(false);
+                    }}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
         </aside>
 
         <article className="uxu-docs-article">
@@ -338,7 +365,7 @@ export function App() {
                     <span>saveEndpoint:</span>
                     <input
                       className="uxu-doc-config-input"
-                      style={{ flex: 1, minWidth: 160 }}
+                      style={{ flex: 1, minWidth: 120, width: '100%' }}
                       value={demoSaveEndpoint}
                       onChange={(e) => setDemoSaveEndpoint(e.target.value)}
                     />
@@ -560,7 +587,7 @@ export async function PUT(req: Request) {
                       <span>endpoint:</span>
                       <input
                         className="uxu-doc-config-input"
-                        style={{ flex: 1, minWidth: 220 }}
+                        style={{ flex: 1, minWidth: 140, width: '100%' }}
                         value={uploadEndpoint}
                         onChange={(e) => setUploadEndpoint(e.target.value)}
                       />

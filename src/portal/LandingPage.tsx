@@ -412,11 +412,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div
             data-tx-kind="grid"
             data-tx-keep-style="true"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
-              gap: `${gridGap}px`,
-            }}
+            className="portal-feature-grid"
+            style={
+              {
+                '--tx-feature-cols': gridCols,
+                '--tx-feature-gap': `${gridGap}px`,
+              } as React.CSSProperties
+            }
           >
             {features.map((f) => (
               <div
@@ -553,7 +555,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         {/* GEO & SEO: What Is TexidorGL? & Why Use TexidorGL? */}
         <section className="portal-section" aria-labelledby="what-why-texidorgl">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: `${gridGap}px` }}>
+          <div
+            className="portal-two-col-grid"
+            style={{ '--tx-feature-gap': `${gridGap}px` } as React.CSSProperties}
+          >
             <article className="portal-card" style={{ borderRadius: `${cardRadius}px` }}>
               <h2
                 id="what-why-texidorgl"

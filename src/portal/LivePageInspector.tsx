@@ -297,16 +297,24 @@ export const LivePageInspector: React.FC<LivePageInspectorProps> = ({
     setSelected(readElementInfo(pre));
   };
 
+  const computeAnchor = useCallback((rect: DOMRect) => {
+    const isNarrow = window.innerWidth <= 640;
+    const estWidth = isNarrow ? window.innerWidth - 20 : 520;
+    return {
+      top: Math.max(60, Math.min(window.innerHeight - 120, rect.top - 52)),
+      left: isNarrow
+        ? 10
+        : Math.min(Math.max(12, rect.left), Math.max(12, window.innerWidth - estWidth)),
+    };
+  }, []);
+
   const selectElement = useCallback(
     (el: HTMLElement) => {
       const info = readElementInfo(el);
       setSelected(info);
-      setToolbarAnchor({
-        top: Math.max(64, info.rect.top - 52),
-        left: Math.min(Math.max(12, info.rect.left), Math.max(12, window.innerWidth - 520)),
-      });
+      setToolbarAnchor(computeAnchor(info.rect));
     },
-    []
+    [computeAnchor]
   );
 
   // Refresh selected bounding rect on scroll/resize (without jumping toolbar during slider drag)
@@ -322,10 +330,7 @@ export const LivePageInspector: React.FC<LivePageInspectorProps> = ({
     const onScrollOrResize = () => {
       const info = readElementInfo(selected.el);
       setSelected(info);
-      setToolbarAnchor({
-        top: Math.max(64, info.rect.top - 52),
-        left: Math.min(Math.max(12, info.rect.left), Math.max(12, window.innerWidth - 520)),
-      });
+      setToolbarAnchor(computeAnchor(info.rect));
     };
     window.addEventListener('scroll', onScrollOrResize, true);
     window.addEventListener('resize', onScrollOrResize);
@@ -333,7 +338,7 @@ export const LivePageInspector: React.FC<LivePageInspectorProps> = ({
       window.removeEventListener('scroll', onScrollOrResize, true);
       window.removeEventListener('resize', onScrollOrResize);
     };
-  }, [selected?.el]);
+  }, [selected?.el, computeAnchor]);
 
   // Chrome DevTools-style hover & click selection inside rootRef
   useEffect(() => {
@@ -515,7 +520,10 @@ export const LivePageInspector: React.FC<LivePageInspectorProps> = ({
           className="tx-breadcrumb-bar"
           style={{
             top: Math.min(viewport.h - 92, selected.rect.bottom + 6),
-            left: Math.min(Math.max(12, selected.rect.left), Math.max(12, viewport.w - 360)),
+            left:
+              viewport.w <= 640
+                ? 10
+                : Math.min(Math.max(12, selected.rect.left), Math.max(12, viewport.w - 360)),
           }}
         >
           <button
@@ -829,7 +837,7 @@ export const LivePageInspector: React.FC<LivePageInspectorProps> = ({
               <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
                 <input
                   className="tx-input"
-                  style={{ height: 28, fontSize: 12, minWidth: 200 }}
+                  style={{ height: 28, fontSize: 12, minWidth: 120, flex: 1 }}
                   value={mcpPromptInput}
                   onChange={(e) => setMcpPromptInput(e.target.value)}
                   placeholder={messages.mcpPlaceholder}

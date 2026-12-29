@@ -26,7 +26,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   return (
     <div
       className={`portal-root portal-grid-bg ${isDark ? '' : 'portal-light'}`}
-      style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}
+      style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}
     >
       <header className="portal-header">
         <div className="portal-header-inner" style={{ maxWidth: '100%' }}>
@@ -63,7 +63,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
         </div>
       </header>
 
-      <div style={{ flex: 1, padding: 12, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div className="studio-body">
         <TexidorEditor
           key={lang}
           locale={lang}

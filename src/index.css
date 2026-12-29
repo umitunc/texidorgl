@@ -67,6 +67,9 @@ a {
 
 .portal-root {
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
   background-color: var(--uxu-bg-canvas);
   color: var(--uxu-text-primary);
   transition: background-color 0.22s ease, color 0.22s ease;
@@ -256,8 +259,26 @@ a {
 
 .portal-grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
   gap: 14px;
+}
+
+.portal-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tx-feature-cols, 3), minmax(0, 1fr));
+  gap: var(--tx-feature-gap, 14px);
+}
+
+.portal-two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--tx-feature-gap, 14px);
+}
+
+.portal-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .portal-card {
@@ -467,6 +488,7 @@ a {
   gap: 5px;
   padding: 5px 8px;
   border-radius: 10px;
+  max-width: calc(100vw - 20px);
   background: rgba(15, 23, 42, 0.94);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(110, 92, 246, 0.55);
@@ -755,12 +777,19 @@ a {
   align-items: center;
   gap: 4px;
   padding: 5px 8px;
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+  scrollbar-width: none;
   border-radius: 9999px;
   background: rgba(15, 23, 42, 0.88);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(148, 163, 184, 0.24);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
   color: #e2e8f0;
+}
+
+.tx-bottom-dock::-webkit-scrollbar {
+  display: none;
 }
 
 .portal-light .tx-bottom-dock {
@@ -1064,10 +1093,29 @@ a {
   border-color: var(--uxu-primary);
 }
 
+.uxu-docs-mobile-toggle {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--uxu-border-subtle);
+  background: var(--uxu-bg-elevated);
+  color: var(--uxu-text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 @media (max-width: 900px) {
+  .portal-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .uxu-docs-container {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
     padding: 0 14px;
   }
   .uxu-docs-sidebar {
@@ -1075,9 +1123,130 @@ a {
     max-height: none;
     border-right: 0;
     border-bottom: 1px solid var(--uxu-border-subtle);
-    padding: 14px 0;
+    padding: 12px 0;
+  }
+  .uxu-docs-mobile-toggle {
+    display: flex;
+  }
+  .uxu-docs-sidebar-body {
+    margin-top: 10px;
+  }
+  .uxu-docs-sidebar-body.is-collapsed {
+    display: none;
   }
   .uxu-docs-article {
-    padding: 12px 0 36px;
+    padding: 8px 0 36px;
+    gap: 16px;
+  }
+  .uxu-doc-stage {
+    padding: 10px;
+  }
+  .uxu-doc-nav-card {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+
+.studio-body {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@media (max-width: 640px) {
+  .studio-body {
+    padding: 6px;
+  }
+  .portal-header-inner {
+    padding: 8px 12px;
+    min-height: 52px;
+    height: auto;
+    gap: 6px;
+  }
+  .portal-brand {
+    font-size: 0.92rem;
+    gap: 7px;
+  }
+  .portal-brand-badge {
+    display: none;
+  }
+  .portal-nav {
+    gap: 3px;
+    flex-wrap: nowrap;
+  }
+  .portal-header .portal-btn,
+  .portal-header .portal-btn-primary {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 0.76rem;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .portal-lang-btn {
+    min-width: 26px;
+    height: 24px;
+    padding: 0 5px;
+    font-size: 0.68rem;
+  }
+  .portal-container {
+    padding: 18px 12px 32px;
+  }
+  .portal-section {
+    margin-bottom: 22px;
+  }
+  .portal-card {
+    padding: 14px;
+  }
+  .portal-feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .docs-table {
+    font-size: 0.78rem;
+  }
+  .docs-table th,
+  .docs-table td {
+    padding: 7px 8px;
+    white-space: nowrap;
+  }
+  .docs-code-box {
+    padding: 12px;
+    font-size: 0.74rem;
+  }
+  .tx-fab-circle {
+    width: 44px;
+    height: 44px;
+    right: 14px;
+    bottom: 14px;
+  }
+  .tx-fab-circle.is-active {
+    bottom: 64px;
+  }
+  .tx-bottom-dock {
+    bottom: 12px;
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  .tx-dock-btn {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .tx-context-toolbar {
+    padding: 5px 6px;
+    gap: 4px;
+    max-height: 44dvh;
+    overflow-y: auto;
+  }
+  .tx-breadcrumb-bar {
+    max-width: calc(100vw - 20px);
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+  .tx-dom-popover {
+    bottom: 58px;
+    padding: 10px 12px;
   }
 }
