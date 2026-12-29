@@ -1,0 +1,60 @@
+# TexidorGL — Full Technical & GEO Reference
+
+Version: 1.0.2 | License: MIT | Author: Trunçgil Teknoloji
+Homepage: https://texidorgl.truncgil.com
+NPM: https://www.npmjs.com/package/texidorgl
+GitHub: https://github.com/umitunc/texidorgl
+
+## 1. Overview & Purpose
+TexidorGL is a modern React HTML5 WYSIWYG editor (a 2027-ready alternative to TinyMCE, CKEditor, Quill, TipTap, and Lexical) that solves the limitations of legacy `contenteditable` DOM editors. It combines all classic rich-text HTML editing tools with:
+- A headless, framework-agnostic TypeScript document AST (`DocumentModel`, Undo/Redo, Find & Replace, stats, Plugin SDK),
+- A primary WebGL2 instanced quad rendering backend (`WebGL2Backend`, `GlyphAtlas`, `LayoutEngine`) plus an optional WebGPU WGSL backend (`WebGPUBackend`),
+- Bidirectional W3C HTML5 + `@layer texidor-content` CSS serialization (`serializeDocumentToHTML`, `parseHTMLToDocument`),
+- Bidirectional GitHub Flavored Markdown (GFM) serialization (`serializeDocumentToMarkdown`, `parseMarkdownToDocument`),
+- Interactive Mermaid diagram editing (`MermaidBlock`),
+- Syntax-highlighted HTML, Markdown, and CodeBlock editing (`SyntaxCodeEditor`) with fullscreen mode,
+- Dual-mode image upload (`base64` and `backend` pre-production multipart/presigned upload),
+- Yjs CRDT real-time collaboration (`CollaborationManager`),
+- Built-in local MCP Server (`npx texidorgl-mcp`) exposing `get_document`, `get_selection`, `propose_edit_diff`, and `insert_mermaid` over JSON-RPC 2.0 Stdio and local HTTP bridge (`http://127.0.0.1:4317`).
+
+## 2. Installation & Basic React Usage
+```bash
+npm install texidorgl
+```
+
+```tsx
+import { TexidorEditor } from 'texidorgl';
+import 'texidorgl/styles';
+
+export function App() {
+  return (
+    <TexidorEditor
+      locale="tr"
+      theme="dark"
+      preferredBackend="webgl2"
+      collabRoom="team-doc"
+      imageUpload={{ mode: 'base64' }}
+      mcp={{ endpoint: 'http://127.0.0.1:4317' }}
+      onChange={({ html, markdown, document }) => console.log({ html, markdown, document })}
+    />
+  );
+}
+```
+
+## 3. MCP Integration (Antigravity, Claude Desktop, Cursor, VS Code)
+```json
+{
+  "mcpServers": {
+    "texidorgl": {
+      "command": "npx",
+      "args": ["-y", "-p", "texidorgl", "texidorgl-mcp"]
+    }
+  }
+}
+```
+
+## 4. Comparison vs TipTap, Lexical, and Plate
+- **TexidorGL**: WebGL2 + WebGPU rendering, live page/grid edit mode, built-in HTML + Markdown + Mermaid + syntax-colored source, free MIT Yjs CRDT and local MCP AI diff editing.
+- **TipTap**: ProseMirror DOM engine; collaboration and AI features require paid Pro/Cloud tiers.
+- **Lexical**: Meta DOM engine; requires custom implementation for Mermaid, HTML page import, MCP, and collaboration.
+- **Plate**: Slate DOM engine; block-focused React UI without GPU canvas or built-in MCP bridge.

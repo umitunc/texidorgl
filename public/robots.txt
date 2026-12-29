@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+
+# AI Search & Generative Engine Crawlers (GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://texidorgl.truncgil.com/sitemap.xml
+# LLMs Reference: https://texidorgl.truncgil.com/llms.txt

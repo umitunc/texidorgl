@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   DocumentModel,
   getMessages,
+  highlightSyntax,
   parseHTMLToDocument,
   parseMarkdownToDocument,
   PluginManager,
@@ -152,5 +153,16 @@ describe('Local MCP AI Bridge, i18n & PluginManager', () => {
     });
     expect(onInit).toHaveBeenCalledTimes(1);
     expect(pm.getToolbarItems().length).toBe(1);
+  });
+
+  it('highlights bash and json without leaking class attribute markup', () => {
+    const bashHtml = highlightSyntax('npx -y -p texidorgl texidorgl-mcp', 'bash');
+    expect(bashHtml).toContain('<span class="tx-tok-keyword">npx</span>');
+    expect(bashHtml).not.toContain('tx-tok-str');
+    expect(bashHtml).not.toContain('&quot;tx-tok-keyword&quot;');
+
+    const jsonHtml = highlightSyntax('{"command": "npx"}', 'json');
+    expect(jsonHtml).toContain('<span class="tx-tok-attr">"command"</span>');
+    expect(jsonHtml).toContain('<span class="tx-tok-str">"npx"</span>');
   });
 });

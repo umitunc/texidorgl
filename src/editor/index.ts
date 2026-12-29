@@ -1,6 +1,14 @@
 export { TexidorEditor, type TexidorEditorProps } from './ui/TexidorEditor';
 export { WebGLCanvasSurface, type WebGLCanvasSurfaceProps } from './ui/WebGLCanvasSurface';
 export { SyntaxCodeEditor, type SyntaxCodeEditorProps } from './ui/SyntaxCodeEditor';
+export { LiquidSlider, type LiquidSliderProps } from './ui/LiquidSlider';
+export { McpConnectModal, type McpConnectModalProps } from './ui/McpConnectModal';
+export { ImageUploadModal, type ImageUploadModalProps } from './ui/EditorModals';
+export {
+  TexidorPageEditor,
+  type TexidorPageEditorProps,
+  type PageSavePayload,
+} from './ui/TexidorPageEditor';
 export { highlightSyntax, type HighlightLang } from './ui/SyntaxHighlighter';
 export type { EditorViewMode } from './ui/TexidorToolbar';
 

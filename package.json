@@ -1,6 +1,6 @@
 {
   "name": "texidorgl",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "WebGL2 & WebGPU accelerated modern HTML, Markdown & Mermaid rich text editor for React with W3C CSS fidelity, local MCP AI editing, Yjs CRDT collaboration, dual Base64/Backend image upload, and i18n. MIT licensed.",
   "license": "MIT",
   "author": "Trunçgil Teknoloji (https://www.truncgil.com)",

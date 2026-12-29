@@ -1,6 +1,6 @@
-# TexidorGL v1.0.2
+# TexidorGL v1.0.3
 
-[![npm version](https://img.shields.io/badge/version-1.0.2-6366f1.svg)](https://www.npmjs.com/package/texidorgl)
+[![npm version](https://img.shields.io/badge/version-1.0.3-6366f1.svg)](https://www.npmjs.com/package/texidorgl)
 [![license](https://img.shields.io/badge/license-MIT-10b981.svg)](./LICENSE)
 
 **TexidorGL** is a WebGL2 & WebGPU accelerated modern **HTML5 + Markdown (GFM) + Mermaid** rich text editor for React, designed for 2027 web standards.
@@ -47,7 +47,7 @@ export function App() {
 ## Local MCP Server
 
 ```bash
-npx texidorgl-mcp
+npx -y -p texidorgl texidorgl-mcp
 ```
 
 Exposes JSON-RPC 2.0 stdio tools (`get_document`, `get_selection`, `propose_edit_diff`, `insert_mermaid`) and a local HTTP bridge on `http://127.0.0.1:4317`.

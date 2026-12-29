@@ -72,7 +72,7 @@ export async function requestMcpSelectionEdit(
   } else {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2500);
+      const timer = setTimeout(() => controller.abort(), 15000);
       const res = await fetch(`${endpoint}/edit-selection`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -81,13 +81,33 @@ export async function requestMcpSelectionEdit(
       });
       clearTimeout(timer);
       if (res.ok) {
-        const data = (await res.json()) as { proposedText?: string };
+        const data = (await res.json()) as {
+          ok?: boolean;
+          needsProvider?: boolean;
+          message?: string;
+          proposedText?: string;
+        };
+        if (data.needsProvider && data.message) {
+          throw new Error(data.message);
+        }
         if (data.proposedText) {
           proposedText = data.proposedText;
           source = 'local-mcp';
         }
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('LLM')) {
+        return {
+          id: createBlockId('diff'),
+          blockId: params.blockId,
+          prompt: params.prompt,
+          originalText: params.selectedText,
+          proposedText: err.message,
+          proposedHtml: escapeHtml(err.message),
+          status: 'ready',
+          source: 'local-mcp',
+        };
+      }
       // Fallback to built-in offline intent transformer
     }
   }

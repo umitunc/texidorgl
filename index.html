@@ -3,12 +3,106 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>TexidorGL — WebGL2 &amp; WebGPU HTML, Markdown &amp; Mermaid Editor</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo-256.webp" />
+    <link rel="preload" as="image" type="image/webp" href="/logo-512.webp" />
+    <title>TexidorGL — React İçin Modern WebGL2 &amp; W3C HTML Editörü</title>
     <meta
       name="description"
-      content="WebGL2 & WebGPU accelerated modern HTML, Markdown & Mermaid rich text editor for React with W3C CSS fidelity, local MCP AI editing, Yjs CRDT collaboration, Base64/Backend image upload, and i18n."
+      content="TexidorGL: Klasik WYSIWYG HTML editörlerinin tüm özelliklerini WebGL2 hızıyla sunan modern React HTML5 editörü. W3C CSS uyumu, canlı sayfa/grid düzenleme, renkli HTML kaynak, Markdown & Mermaid, Base64/Backend görsel yükleme, Yjs CRDT ve yerel MCP AI Diff. %100 MIT."
     />
+    <meta
+      name="keywords"
+      content="TexidorGL, WebGL2 text editor, WebGPU HTML editor, React rich text editor, Markdown Mermaid editor, W3C HTML5 editor, MCP AI editor, Yjs CRDT collaboration, TipTap alternative, Lexical alternative"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://texidorgl.truncgil.com/" />
+    <link rel="alternate" hreflang="tr" href="https://texidorgl.truncgil.com/" />
+    <link rel="alternate" hreflang="en" href="https://texidorgl.truncgil.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://texidorgl.truncgil.com/" />
+
+    <!-- OpenGraph / Social SEO -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TexidorGL" />
+    <meta property="og:title" content="TexidorGL — WebGL2 & WebGPU HTML5, Markdown & Mermaid Editor" />
+    <meta
+      property="og:description"
+      content="Google Docs kolaylığında canlı HTML sayfa & grid düzenleme, renkli Markdown/Mermaid editörü, yerel MCP AI Diff ve Yjs CRDT çoklu çalışma tek React paketinde. %100 MIT."
+    />
+    <meta property="og:url" content="https://texidorgl.truncgil.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TexidorGL — WebGL2 & WebGPU HTML5, Markdown & Mermaid Editor" />
+    <meta
+      name="twitter:description"
+      content="WebGL2-accelerated React HTML5, Markdown & Mermaid editor with W3C CSS fidelity, local MCP AI diff editing, and Yjs CRDT collaboration."
+    />
+
+    <!-- Structured Data (GEO & SEO: SoftwareApplication + SoftwareSourceCode + FAQPage) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "TexidorGL",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web, Cross-Platform",
+            "url": "https://texidorgl.truncgil.com/",
+            "softwareVersion": "1.0.2",
+            "license": "https://opensource.org/licenses/MIT",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "description": "WebGL2 & WebGPU accelerated modern HTML5, Markdown (GFM), and Mermaid flowchart editor for React with W3C CSS fidelity, live page/grid editing, local MCP AI diff editing, Yjs CRDT collaboration, and Base64/Backend image upload.",
+            "author": {
+              "@type": "Organization",
+              "name": "Trunçgil Teknoloji",
+              "url": "https://www.truncgil.com"
+            }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "texidorgl",
+            "codeRepository": "https://github.com/umitunc/texidorgl",
+            "programmingLanguage": ["TypeScript", "React", "GLSL", "WGSL", "CSS"],
+            "runtimePlatform": "Browser / Node.js",
+            "license": "https://opensource.org/licenses/MIT"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "TexidorGL ne işe yarar?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "TexidorGL; klasik WYSIWYG HTML editörlerinin (TinyMCE, CKEditor, Quill) tüm alışıldık özelliklerini WebGL2 ve WebGPU hızıyla sunan modern bir React HTML5 editörüdür. Başlık, tablo, liste, görsel yükleme (Base64/Backend), renkli HTML kaynak, canlı sayfa/grid düzenleme, Markdown, Mermaid, Yjs CRDT işbirliği ve yerel MCP ile yapay zeka destekli düzenlemeyi tek pakette birleştirir."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Neden TipTap veya Lexical yerine TexidorGL kullanılır?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "TexidorGL; WebGL2/WebGPU GPU render motoru, yerleşik canlı Mermaid flowchart editörü, renkli HTML/Markdown kod görünümü, canlı sayfa/grid düzenleme modu, yerel MCP sunucusu (Antigravity, Claude, Cursor uyumlu) ve Yjs CRDT çoklu çalışma özelliklerinin tamamını hiçbir ücretli Pro/Cloud kısıtlaması olmadan %100 MIT açık kaynak lisansı ile sunar."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "TexidorGL yerel MCP sunucusu Antigravity ve Claude ile nasıl kullanılır?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Antigravity, Claude Desktop, Cursor veya VS Code MCP ayar dosyasına 'npx -y texidorgl-mcp' komutunu eklemeniz yeterlidir. Ardından editörde bir paragrafı seçip Ctrl+K ile niyetinizi yazdığınızda yerel MCP köprüsü satır içi Kabul/Reddet onaylı diff önerisi üretir."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

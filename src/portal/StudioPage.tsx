@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, BookOpen, Moon, Sun } from 'lucide-react';
+import { BookOpen, Moon, Sun } from 'lucide-react';
 import { TexidorEditor } from '../editor';
 import { HERO_DEMO_MARKDOWN_EN, HERO_DEMO_MARKDOWN_TR } from './demoContent';
 import { TexidorGLLogo } from './TexidorGLLogo';
@@ -30,15 +30,9 @@ export const StudioPage: React.FC<StudioPageProps> = ({
     >
       <header className="portal-header">
         <div className="portal-header-inner" style={{ maxWidth: '100%' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button type="button" className="portal-btn" onClick={onGoHome}>
-              <ArrowLeft size={14} />
-              {isTR ? 'Ana Sayfa' : 'Home'}
-            </button>
-            <div className="portal-brand" onClick={onGoHome}>
-              <TexidorGLLogo size={28} />
-              <span>TexidorGL Studio</span>
-            </div>
+          <div className="portal-brand" onClick={onGoHome} title={isTR ? 'Ana Sayfa' : 'Home'}>
+            <TexidorGLLogo size={28} />
+            <span>TexidorGL Studio</span>
           </div>
 
           <div className="portal-nav">

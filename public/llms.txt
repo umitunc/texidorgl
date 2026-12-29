@@ -1,0 +1,33 @@
+# TexidorGL
+
+> Modern, WebGL2 & WebGPU accelerated W3C HTML5 WYSIWYG editor for React—delivering every classic rich-text HTML editor feature plus live page & grid editing, syntax-colored HTML source, Markdown & Mermaid support, local MCP AI diff editing, Yjs CRDT collaboration, dual Base64/Backend image upload, and i18n. 100% MIT open source.
+
+- Website & Live Studio: https://texidorgl.truncgil.com
+- Documentation: https://texidorgl.truncgil.com/docs/getting-started
+- NPM Package: https://www.npmjs.com/package/texidorgl
+- GitHub Repository: https://github.com/umitunc/texidorgl
+- Full AI Reference: https://texidorgl.truncgil.com/llms-full.txt
+
+## What Is TexidorGL? (Ne İşe Yarar?)
+TexidorGL is a React & TypeScript rich-text, HTML5, Markdown, and Mermaid flowchart editor powered by a primary WebGL2 instanced glyph-atlas engine (with an optional WebGPU WGSL backend). Unlike legacy DOM-only WYSIWYG editors, TexidorGL lets users:
+1. Edit full W3C HTML5 pages directly like Google Docs—including live grid columns, spacing, border radius, and typography—and export clean W3C HTML5 with `@layer texidor-content` scoped CSS.
+2. Author GFM Markdown and live interactive Mermaid diagrams (`flowchart`, `sequence`, `state`, `er`) in syntax-highlighted split or source views.
+3. Select any paragraph and trigger `Ctrl+K` to edit content with a local MCP server (`npx texidorgl-mcp`) connected to Antigravity, Claude Desktop, Cursor, or VS Code using inline streaming Accept/Reject diffs.
+4. Upload images as instant Base64 Data URIs or to a pre-production backend endpoint with progress tracking and custom auth headers.
+5. Collaborate in real time using Yjs CRDT (`BroadcastChannel` + `WebSocket`) with live peer presence cursors.
+
+## Why Use TexidorGL? (Neden Kullanılır?)
+- **GPU-Accelerated Speed**: Primary WebGL2 instanced rendering + WebGPU backend avoids DOM layout reflow bottlenecks.
+- **Zero Visual Drift (W3C Standards)**: Modern `@layer` CSS isolation ensures content looks identical in the editor and on production web pages.
+- **All-in-One & 100% MIT Free**: Real-time CRDT collaboration, local MCP AI diff editing, Mermaid diagrams, and dual image upload are all included free under the MIT license—no paid Pro/Cloud paywalls.
+- **AI-Native (MCP Ready)**: Ships with `texidorgl-mcp` CLI binary for instant integration with Antigravity, Claude Desktop, Cursor, and VS Code.
+
+## Key Documentation Pages
+- [Getting Started & Quickstart](https://texidorgl.truncgil.com/docs/getting-started)
+- [WebGL2 & WebGPU Engine](https://texidorgl.truncgil.com/docs/webgl2-engine)
+- [W3C HTML5 & Full Page Editing](https://texidorgl.truncgil.com/docs/html-w3c)
+- [Markdown & Mermaid Flowchart](https://texidorgl.truncgil.com/docs/markdown-mermaid)
+- [Image Upload (Base64 & Pre-Production Backend)](https://texidorgl.truncgil.com/docs/image-upload)
+- [Local MCP Server & AI Prompt Diff](https://texidorgl.truncgil.com/docs/mcp-ai)
+- [Yjs CRDT Collaboration & Plugin SDK](https://texidorgl.truncgil.com/docs/collaboration)
+- [i18n & Modern W3C CSS](https://texidorgl.truncgil.com/docs/i18n-css)

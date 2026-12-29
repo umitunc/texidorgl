@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   Check,
   Copy,
   Cpu,
@@ -10,6 +9,7 @@ import {
   Globe,
   Image as ImageIcon,
   Moon,
+  Pencil,
   Rocket,
   Search,
   Sparkles,
@@ -18,7 +18,9 @@ import {
 } from 'lucide-react';
 import {
   highlightSyntax,
+  LiquidSlider,
   TexidorEditor,
+  TexidorPageEditor,
   type EditorViewMode,
   type HighlightLang,
   type ImageUploadMode,
@@ -28,6 +30,7 @@ import { TexidorGLLogo } from './TexidorGLLogo';
 
 export type DocsTopicId =
   | 'getting-started'
+  | 'live-page-editor'
   | 'webgl2-engine'
   | 'html-w3c'
   | 'markdown-mermaid'
@@ -102,6 +105,9 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
   const [collabUser, setCollabUser] = useState(isTR ? 'Ümit' : 'Alex');
   const [demoLocale, setDemoLocale] = useState<'tr' | 'en'>(lang);
   const [demoThemeOverride, setDemoThemeOverride] = useState<'inherit' | 'dark' | 'light'>('inherit');
+  const [demoIsAdmin, setDemoIsAdmin] = useState(true);
+  const [demoSaveEndpoint, setDemoSaveEndpoint] = useState('/api/pages/home');
+  const [lastSavedPayload, setLastSavedPayload] = useState<string | null>(null);
 
   const effectiveDemoTheme = demoThemeOverride === 'inherit' ? (isDark ? 'dark' : 'light') : demoThemeOverride;
 
@@ -110,26 +116,27 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
     items: Array<{ id: DocsTopicId; label: string; icon: React.ReactNode }>;
   }> = [
     {
-      label: isTR ? 'Başlangıç' : 'Getting Started',
+      label: isTR ? 'Başlangıç' : 'Start',
       items: [
-        { id: 'getting-started', label: isTR ? 'Kurulum & Hızlı Başlangıç' : 'Installation & Quickstart', icon: <Rocket size={14} /> },
-        { id: 'webgl2-engine', label: isTR ? 'WebGL2 & WebGPU Motoru' : 'WebGL2 & WebGPU Engine', icon: <Cpu size={14} /> },
+        { id: 'getting-started', label: isTR ? 'Hızlı Başlangıç' : 'Quick Start', icon: <Rocket size={14} /> },
+        { id: 'live-page-editor', label: isTR ? 'Canlı Düzenle' : 'Live Edit', icon: <Pencil size={14} /> },
+        { id: 'webgl2-engine', label: isTR ? 'GPU Motoru' : 'GPU Engine', icon: <Cpu size={14} /> },
       ],
     },
     {
-      label: isTR ? 'Editör Modülleri' : 'Editor Modules',
+      label: isTR ? 'Modüller' : 'Modules',
       items: [
-        { id: 'html-w3c', label: isTR ? 'W3C HTML5 & Sayfa Düzenleme' : 'W3C HTML5 & Page Editing', icon: <FileCode2 size={14} /> },
-        { id: 'markdown-mermaid', label: isTR ? 'Markdown & Mermaid Flowchart' : 'Markdown & Mermaid Flowchart', icon: <GitBranch size={14} /> },
-        { id: 'image-upload', label: isTR ? 'Resim Yükleme (Base64/Backend)' : 'Image Upload (Base64/Backend)', icon: <ImageIcon size={14} /> },
+        { id: 'html-w3c', label: 'HTML5 W3C', icon: <FileCode2 size={14} /> },
+        { id: 'markdown-mermaid', label: 'Markdown Mermaid', icon: <GitBranch size={14} /> },
+        { id: 'image-upload', label: isTR ? 'Görsel Yükleme' : 'Image Upload', icon: <ImageIcon size={14} /> },
       ],
     },
     {
-      label: isTR ? '2027 Ekosistemi' : '2027 Ecosystem',
+      label: isTR ? 'Ekosistem' : 'Ecosystem',
       items: [
-        { id: 'mcp-ai', label: isTR ? 'Yerel MCP Sunucu & AI Diff' : 'Local MCP Server & AI Diff', icon: <Sparkles size={14} /> },
-        { id: 'collaboration', label: isTR ? 'CRDT Çoklu Çalışma & SDK' : 'CRDT Collab & Plugin SDK', icon: <Users size={14} /> },
-        { id: 'i18n-css', label: isTR ? 'i18n & Modern W3C CSS' : 'i18n & Modern W3C CSS', icon: <Globe size={14} /> },
+        { id: 'mcp-ai', label: 'MCP AI', icon: <Sparkles size={14} /> },
+        { id: 'collaboration', label: 'CRDT SDK', icon: <Users size={14} /> },
+        { id: 'i18n-css', label: 'i18n CSS', icon: <Globe size={14} /> },
       ],
     },
   ];
@@ -150,16 +157,10 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
     <div className={`portal-root ${isDark ? '' : 'portal-light'}`}>
       <header className="portal-header">
         <div className="portal-header-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button type="button" className="portal-btn" onClick={onGoHome}>
-              <ArrowLeft size={14} />
-              {isTR ? 'Ana Sayfa' : 'Home'}
-            </button>
-            <div className="portal-brand" onClick={onGoHome}>
-              <TexidorGLLogo size={28} />
-              <span>TexidorGL</span>
-              <span className="portal-brand-badge">Docs</span>
-            </div>
+          <div className="portal-brand" onClick={onGoHome} title={isTR ? 'Ana Sayfa' : 'Home'}>
+            <TexidorGLLogo size={28} />
+            <span>TexidorGL</span>
+            <span className="portal-brand-badge">Docs</span>
           </div>
 
           <div className="portal-nav">
@@ -259,18 +260,16 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
                       <option value="light">light</option>
                     </select>
                   </label>
-                  <label className="uxu-doc-config-item">
-                    <span>Height:</span>
-                    <input
-                      type="range"
-                      min={280}
-                      max={620}
-                      step={20}
-                      value={demoHeight}
-                      onChange={(e) => setDemoHeight(Number(e.target.value))}
-                    />
-                    <span>{demoHeight}px</span>
-                  </label>
+                  <LiquidSlider
+                    label="Height"
+                    value={demoHeight}
+                    min={280}
+                    max={620}
+                    step={20}
+                    unit="px"
+                    width={96}
+                    onChange={setDemoHeight}
+                  />
                   <label className="uxu-doc-config-item">
                     <input type="checkbox" checked={demoReadOnly} onChange={(e) => setDemoReadOnly(e.target.checked)} />
                     <span>readOnly</span>
@@ -308,6 +307,113 @@ export function App() {
       onChange={({ html, markdown }) => console.log({ html, markdown })}
     />
   );
+}`}
+              />
+            </>
+          )}
+
+          {topic === 'live-page-editor' && (
+            <>
+              <header className="uxu-doc-hero">
+                <span className="uxu-doc-eyebrow">{isTR ? 'CMS & Yönetici Modu' : 'CMS & Admin Mode'}</span>
+                <h1 className="uxu-doc-title">{isTR ? 'Canlı Sayfa Düzenleme & Backend Kayıt' : 'Live Page Editing & Backend Sync'}</h1>
+                <p className="uxu-doc-lead">
+                  {isTR
+                    ? 'Mevcut web sayfanızı <TexidorPageEditor enabled={isAdmin}> ile sarın: normal ziyaretçiler saf web sayfasını görürken, yönetici oturumu açıkken sağ üstte/altta yuvarlak Edit butonu belirir ve yapılan düzenlemeler doğrudan backend API’nize kaydedilir.'
+                    : 'Wrap any page in <TexidorPageEditor enabled={isAdmin}>: regular visitors see zero editor UI, while admins get a floating Edit button that persists edited W3C HTML directly to your backend.'}
+                </p>
+              </header>
+
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-config-bar">
+                  <label className="uxu-doc-config-item">
+                    <input
+                      type="checkbox"
+                      checked={demoIsAdmin}
+                      onChange={(e) => setDemoIsAdmin(e.target.checked)}
+                    />
+                    <strong>isAdmin ({demoIsAdmin ? (isTR ? 'Yönetici' : 'Admin') : (isTR ? 'Ziyaretçi' : 'Visitor')})</strong>
+                  </label>
+                  <label className="uxu-doc-config-item" style={{ flex: 1 }}>
+                    <span>saveEndpoint:</span>
+                    <input
+                      className="uxu-doc-config-input"
+                      style={{ flex: 1, minWidth: 160 }}
+                      value={demoSaveEndpoint}
+                      onChange={(e) => setDemoSaveEndpoint(e.target.value)}
+                    />
+                  </label>
+                </div>
+                <div className="uxu-doc-stage">
+                  <TexidorPageEditor
+                    enabled={demoIsAdmin}
+                    locale={lang}
+                    onSave={async ({ html, savedAt }) => {
+                      setLastSavedPayload(
+                        JSON.stringify(
+                          { endpoint: demoSaveEndpoint, method: 'PUT', savedAt, htmlLength: html.length, htmlPreview: `${html.slice(0, 140)}...` },
+                          null,
+                          2
+                        )
+                      );
+                    }}
+                  >
+                    <div className="portal-card" style={{ padding: 20 }}>
+                      <h3 style={{ margin: '0 0 8px' }}>
+                        {isTR ? 'Örnek Kurumsal Sayfa Bloğu' : 'Sample Website Section'}
+                      </h3>
+                      <p style={{ margin: 0, color: 'var(--uxu-text-secondary)', fontSize: 13.5, lineHeight: 1.6 }}>
+                        {isTR
+                          ? 'Yukarıdaki isAdmin kutusunu açıp kapatarak yönetici/ziyaretçi farkını görün. Sağ üstteki kalem ikonuna basıp bu metni değiştirin ve "Backend’e Kaydet" düğmesine tıklayın.'
+                          : 'Toggle isAdmin above to compare Visitor vs Admin mode. Click the floating pencil icon, edit this text, and click "Save to Backend".'}
+                      </p>
+                    </div>
+                  </TexidorPageEditor>
+                  {lastSavedPayload && (
+                    <div style={{ marginTop: 12 }}>
+                      <div style={{ fontSize: 11.5, fontWeight: 700, color: '#4fd1c5', marginBottom: 4 }}>
+                        {isTR ? 'Backend’e Gönderilen Payload Önizlemesi:' : 'Backend Payload Preview:'}
+                      </div>
+                      <HighlightedSnippet language="json" code={lastSavedPayload} />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '1. React / Next.js Sayfanıza Ekleme' : '1. Add to Your React / Next.js Page'}</h3>
+              <HighlightedSnippet
+                language="tsx"
+                code={`import { TexidorPageEditor } from 'texidorgl';
+import 'texidorgl/styles';
+
+export function LandingPage({ isAdmin, authToken }: { isAdmin: boolean; authToken: string }) {
+  return (
+    <TexidorPageEditor
+      enabled={isAdmin}
+      locale="${lang}"
+      saveEndpoint="${demoSaveEndpoint}"
+      saveMethod="PUT"
+      saveHeaders={{ Authorization: \`Bearer \${authToken}\` }}
+    >
+      <main>
+        <h1>Mevcut Web Sayfanız</h1>
+        <p>Yönetici oturumu açıkken doğrudan düzenlenip kaydedilir.</p>
+      </main>
+    </TexidorPageEditor>
+  );
+}`}
+              />
+
+              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '2. Backend Kayıt Ucu (Node.js / Laravel / PHP)' : '2. Backend Save Endpoint (Node.js / Laravel)'}</h3>
+              <HighlightedSnippet
+                language="typescript"
+                code={`// Express / Next.js Route Handler (PUT ${demoSaveEndpoint})
+export async function PUT(req: Request) {
+  const { html, savedAt } = await req.json();
+  // 1) Yetki kontrolu (isAdmin) + HTML sanitization
+  // 2) Veritabanina veya CMS tablosuna kaydet
+  await db.pages.upsert({ slug: 'home', html, updatedAt: new Date(savedAt) });
+  return Response.json({ ok: true, savedAt });
 }`}
               />
             </>
@@ -559,7 +665,7 @@ export function App() {
     "texidorgl": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "texidorgl-mcp"]
+      "args": ["-y", "-p", "texidorgl", "texidorgl-mcp"]
     }
   }
 }`
@@ -567,7 +673,7 @@ export function App() {
   "mcpServers": {
     "texidorgl": {
       "command": "npx",
-      "args": ["-y", "texidorgl-mcp"]
+      "args": ["-y", "-p", "texidorgl", "texidorgl-mcp"]
     }
   }
 }`
@@ -588,7 +694,7 @@ export function App() {
                     />
                   </label>
                   <span style={{ color: 'var(--uxu-text-muted)' }}>
-                    <code>npx texidorgl-mcp</code> → <code>http://127.0.0.1:{mcpPort}</code>
+                    <code>npx -y -p texidorgl texidorgl-mcp</code> → <code>http://127.0.0.1:{mcpPort}</code>
                   </span>
                 </div>
                 <div className="uxu-doc-stage">

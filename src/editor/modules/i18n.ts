@@ -66,6 +66,17 @@ export interface TexidorMessages {
   replacedCount: string;
   addBlock: string;
   deleteBlock: string;
+  mcpModalTitle: string;
+  mcpModalSubtitle: string;
+  mcpModalNotConnected: string;
+  mcpModalConnectedMsg: string;
+  mcpModalStep1: string;
+  mcpModalStep2: string;
+  mcpModalStep3: string;
+  mcpModalRetry: string;
+  mcpModalContinueDemo: string;
+  mcpModalQuickCmd: string;
+  mcpHowToConnect: string;
 }
 
 const TR_MESSAGES: TexidorMessages = {
@@ -134,6 +145,17 @@ const TR_MESSAGES: TexidorMessages = {
   replacedCount: 'eşleşme değiştirildi',
   addBlock: 'Blok Ekle',
   deleteBlock: 'Bloğu Sil',
+  mcpModalTitle: 'Yerel MCP Sunucusuna Bağlan',
+  mcpModalSubtitle: 'Seçtiğiniz öğeyi doğrudan niyetinizi yazarak düzenlemek için TexidorGL yerel MCP sunucusunu yapay zeka aracınıza bağlayın.',
+  mcpModalNotConnected: 'Yerel MCP sunucusu algılanamadı (http://127.0.0.1:4317)',
+  mcpModalConnectedMsg: 'Yerel MCP sunucusu başarıyla bağlandı!',
+  mcpModalStep1: '1. Aşağıdan aracınızı seçip JSON ayarını kopyalayın.',
+  mcpModalStep2: '2. İlgili MCP yapılandırma dosyasına yapıştırıp kaydedin.',
+  mcpModalStep3: '3. Veya terminalden tek komutla yerel köprüyü başlatın:',
+  mcpModalRetry: 'Bağlantıyı Kontrol Et',
+  mcpModalContinueDemo: 'Yerleşik Modla Devam Et',
+  mcpModalQuickCmd: 'Hızlı Terminal Başlatma',
+  mcpHowToConnect: 'Nasıl Bağlarım?',
 };
 
 const EN_MESSAGES: TexidorMessages = {
@@ -202,6 +224,17 @@ const EN_MESSAGES: TexidorMessages = {
   replacedCount: 'matches replaced',
   addBlock: 'Add Block',
   deleteBlock: 'Delete Block',
+  mcpModalTitle: 'Connect Local MCP Server',
+  mcpModalSubtitle: 'Connect the TexidorGL local MCP server to your AI assistant to edit any selected element by describing your intent.',
+  mcpModalNotConnected: 'Local MCP server not detected (http://127.0.0.1:4317)',
+  mcpModalConnectedMsg: 'Local MCP server connected successfully!',
+  mcpModalStep1: '1. Pick your AI client below and copy the JSON snippet.',
+  mcpModalStep2: '2. Paste it into your MCP configuration file and save.',
+  mcpModalStep3: '3. Or start the local bridge directly from your terminal:',
+  mcpModalRetry: 'Check Connection',
+  mcpModalContinueDemo: 'Continue in Built-in Mode',
+  mcpModalQuickCmd: 'Quick Terminal Start',
+  mcpHowToConnect: 'How to Connect?',
 };
 
 const LOCALE_REGISTRY = new Map<string, TexidorMessages>([

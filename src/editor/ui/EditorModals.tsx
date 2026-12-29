@@ -7,6 +7,7 @@ import {
   type ImageUploadConfig,
   type ImageUploadMode,
 } from '../modules/ImageUploadManager';
+import { McpConnectModal } from './McpConnectModal';
 
 export interface ImageUploadModalProps {
   messages: TexidorMessages;
@@ -197,6 +198,7 @@ export const McpPromptPanel: React.FC<McpPromptPanelProps> = ({
   onClose,
 }) => {
   const [prompt, setPrompt] = useState('');
+  const [showConnectModal, setShowConnectModal] = useState(false);
 
   return (
     <div className="tx-mcp-panel">
@@ -221,17 +223,32 @@ export const McpPromptPanel: React.FC<McpPromptPanelProps> = ({
         >
           {messages.mcpRun}
         </button>
-        <span className="tx-badge">
+        <button
+          type="button"
+          className="tx-badge"
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            if (!mcpConnected) setShowConnectModal(true);
+          }}
+          title={messages.mcpHowToConnect}
+        >
           <span
             className="tx-dot"
             style={{ background: mcpConnected ? '#10b981' : '#f59e0b' }}
           />
-          {mcpConnected ? messages.mcpConnected : messages.mcpStandalone}
-        </span>
+          {mcpConnected ? messages.mcpConnected : `${messages.mcpStandalone} · ${messages.mcpHowToConnect}`}
+        </button>
         <button type="button" className="tx-btn" onClick={onClose}>
           <X size={14} />
         </button>
       </div>
+
+      {showConnectModal && (
+        <McpConnectModal
+          locale={messages.modeWysiwyg === 'Görsel (W3C)' ? 'tr' : 'en'}
+          onClose={() => setShowConnectModal(false)}
+        />
+      )}
 
       {selectedText && (
         <div style={{ fontSize: 11.5, color: 'var(--tx-muted)' }}>
