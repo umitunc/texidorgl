@@ -1,0 +1,95 @@
+{
+  "name": "texidorgl",
+  "version": "1.0.0",
+  "description": "WebGL2 & WebGPU accelerated modern HTML, Markdown & Mermaid rich text editor for React with W3C CSS fidelity, local MCP AI editing, Yjs CRDT collaboration, dual Base64/Backend image upload, and i18n. MIT licensed.",
+  "license": "MIT",
+  "author": "Trunçgil Teknoloji (https://www.truncgil.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/umitunc/texidorgl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/umitunc/texidorgl/issues"
+  },
+  "homepage": "https://texidorgl.truncgil.com",
+  "keywords": [
+    "texidorgl",
+    "webgl2",
+    "webgpu",
+    "rich-text-editor",
+    "html-editor",
+    "markdown-editor",
+    "mermaid-editor",
+    "wysiwyg",
+    "react",
+    "typescript",
+    "crdt",
+    "yjs",
+    "mcp",
+    "ai-editor",
+    "w3c",
+    "i18n"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "bin": {
+    "texidorgl-mcp": "mcp/texidorgl-mcp-server.mjs"
+  },
+  "main": "./dist/lib/texidorgl.cjs",
+  "module": "./dist/lib/texidorgl.js",
+  "types": "./dist/lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/types/index.d.ts",
+      "import": "./dist/lib/texidorgl.js",
+      "require": "./dist/lib/texidorgl.cjs"
+    },
+    "./styles": "./dist/lib/texidorgl.css",
+    "./texidorgl.css": "./dist/lib/texidorgl.css",
+    "./mcp": "./mcp/texidorgl-mcp-server.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/lib",
+    "mcp",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build:demo": "tsc -b && vite build",
+    "build:lib": "node -e \"require('node:fs').rmSync('dist/lib',{recursive:true,force:true})\" && tsc -p tsconfig.lib.json && vite build --config vite.lib.config.ts",
+    "build": "npm run build:demo && npm run build:lib",
+    "prepublishOnly": "npm run build:lib",
+    "mcp:server": "node ./mcp/texidorgl-mcp-server.mjs",
+    "pack:check": "npm pack --dry-run",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "vite preview"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "dependencies": {
+    "lucide-react": "^0.475.0",
+    "mermaid": "^11.4.1",
+    "yjs": "^13.6.20"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "~5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.5"
+  }
+}
