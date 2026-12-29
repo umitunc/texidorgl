@@ -1,17 +1,26 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   ArrowRight,
   BookOpen,
   Check,
   Copy,
   Cpu,
+  Download,
   FileCode2,
   GitBranch,
+  Grid3x3,
   Image as ImageIcon,
   Moon,
+  Pencil,
+  Plus,
+  RotateCcw,
   Sparkles,
   Sun,
   Terminal,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { TexidorEditor } from '../editor';
@@ -27,6 +36,84 @@ export interface LandingPageProps {
   onToggleLang: () => void;
 }
 
+interface FeatureCardItem {
+  id: string;
+  iconKey: 'cpu' | 'html' | 'mermaid' | 'mcp' | 'image' | 'collab';
+  titleTr: string;
+  titleEn: string;
+  descTr: string;
+  descEn: string;
+  topic: string;
+}
+
+const INITIAL_FEATURES: FeatureCardItem[] = [
+  {
+    id: 'f-webgl',
+    iconKey: 'cpu',
+    titleTr: 'WebGL2 Birincil + WebGPU',
+    titleEn: 'WebGL2 Primary + WebGPU',
+    descTr: 'Instanced Glyph Texture Atlas, 60–120 FPS akıcı viewport, tek draw call metin çizimi ve opsiyonel WebGPU WGSL backend.',
+    descEn: 'Instanced Glyph Texture Atlas, 60–120 FPS smooth viewport, single-draw-call text quads, and optional WebGPU WGSL backend.',
+    topic: 'webgl2-engine',
+  },
+  {
+    id: 'f-html',
+    iconKey: 'html',
+    titleTr: 'Canlı Sayfa & W3C HTML5 Düzenleme',
+    titleEn: 'Live Page & W3C HTML5 Editing',
+    descTr: 'Herhangi bir HTML sayfasını Google Docs kolaylığında doğrudan düzenleyin; @layer texidor-content ile hedef sayfada sıfır sapma.',
+    descEn: 'Edit any HTML page directly with Google Docs ease; @layer texidor-content guarantees zero drift on your target site.',
+    topic: 'html-w3c',
+  },
+  {
+    id: 'f-md',
+    iconKey: 'mermaid',
+    titleTr: 'Renkli Kod, Markdown & Mermaid',
+    titleEn: 'Colored Code, Markdown & Mermaid',
+    descTr: 'Sözdizimi renklendirmeli HTML/Markdown/Kod editörü, tam ekran modu ve canlı Mermaid Flowchart diyagramları.',
+    descEn: 'Syntax-highlighted HTML/Markdown/Code editor, fullscreen mode, and live interactive Mermaid flowcharts.',
+    topic: 'markdown-mermaid',
+  },
+  {
+    id: 'f-mcp',
+    iconKey: 'mcp',
+    titleTr: 'Yerel MCP & AI Prompt (Ctrl+K)',
+    titleEn: 'Local MCP & AI Prompt (Ctrl+K)',
+    descTr: 'Paragrafı seçip niyetinizi yazın; Antigravity, Claude veya Cursor MCP köprüsüyle streaming satır içi Diff uygulayın.',
+    descEn: 'Select any paragraph and type your intent; stream inline visual Diffs via Antigravity, Claude, or Cursor MCP.',
+    topic: 'mcp-ai',
+  },
+  {
+    id: 'f-img',
+    iconKey: 'image',
+    titleTr: 'Base64 & Backend Resim Yükleme',
+    titleEn: 'Base64 & Backend Image Upload',
+    descTr: 'Tek tıkla Base64 gömme veya Pre-Production backend endpoint’ine ilerleme çubuklu multipart/presigned yükleme.',
+    descEn: 'Choose instant Base64 embedding or pre-production backend upload with progress, auth headers, and custom parsers.',
+    topic: 'image-upload',
+  },
+  {
+    id: 'f-collab',
+    iconKey: 'collab',
+    titleTr: 'Yjs CRDT Çoklu Çalışma & SDK',
+    titleEn: 'Yjs CRDT Collab & Plugin SDK',
+    descTr: 'BroadcastChannel + WebSocket ile eşzamanlı düzenleme, uzaktan kullanıcı imleçleri ve genişletilebilir Plugin SDK.',
+    descEn: 'Real-time multi-tab & WebSocket collaboration with live peer cursors and an extensible TypeScript Plugin SDK.',
+    topic: 'collaboration',
+  },
+];
+
+function renderIcon(key: FeatureCardItem['iconKey']) {
+  switch (key) {
+    case 'cpu': return <Cpu size={18} />;
+    case 'html': return <FileCode2 size={18} />;
+    case 'mermaid': return <GitBranch size={18} />;
+    case 'mcp': return <Sparkles size={18} />;
+    case 'image': return <ImageIcon size={18} />;
+    default: return <Users size={18} />;
+  }
+}
+
 export const LandingPage: React.FC<LandingPageProps> = ({
   isDark,
   lang,
@@ -36,7 +123,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onToggleLang,
 }) => {
   const isTR = lang === 'tr';
+  const mainRef = useRef<HTMLElement | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Live Page Edit Mode & Visual Design / Grid / Typography State
+  const [editMode, setEditMode] = useState(false);
+  const [gridCols, setGridCols] = useState<number>(3);
+  const [gridGap, setGridGap] = useState<number>(14);
+  const [cardRadius, setCardRadius] = useState<number>(14);
+  const [showBgGrid, setShowBgGrid] = useState<boolean>(true);
+  const [bgGridSize, setBgGridSize] = useState<number>(36);
+  const [fontFamily, setFontFamily] = useState<string>("'Plus Jakarta Sans', 'Geist', sans-serif");
+  const [fontScale, setFontScale] = useState<number>(100);
+  const [heroAlign, setHeroAlign] = useState<'left' | 'center' | 'right'>('center');
+  const [features, setFeatures] = useState<FeatureCardItem[]>(INITIAL_FEATURES);
+  const [showInlineEditor, setShowInlineEditor] = useState<boolean>(true);
 
   const copyInstall = () => {
     navigator.clipboard?.writeText('npm install texidorgl').catch(() => {});
@@ -44,68 +145,97 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     setTimeout(() => setCopied(false), 1800);
   };
 
-  const features = [
-    {
-      icon: <Cpu size={18} />,
-      title: isTR ? 'WebGL2 Birincil + WebGPU' : 'WebGL2 Primary + WebGPU',
-      desc: isTR
-        ? 'Instanced Glyph Texture Atlas, 60–120 FPS akıcı viewport, tek draw call metin çizimi ve opsiyonel WebGPU WGSL backend.'
-        : 'Instanced Glyph Texture Atlas, 60–120 FPS smooth viewport, single-draw-call text quads, and optional WebGPU WGSL backend.',
-      topic: 'webgl2-engine',
-    },
-    {
-      icon: <FileCode2 size={18} />,
-      title: isTR ? 'W3C HTML5 & Google Docs Deneyimi' : 'W3C HTML5 & Google Docs UX',
-      desc: isTR
-        ? 'Mevcut HTML sayfasını içe aktarıp Google Docs kolaylığında düzenleyin; @layer texidor-content ile hedef sayfada sıfır sapma.'
-        : 'Import any full HTML page and edit like Google Docs; @layer texidor-content guarantees zero visual drift on your site.',
-      topic: 'html-w3c',
-    },
-    {
-      icon: <GitBranch size={18} />,
-      title: isTR ? 'Renkli Kod, Markdown & Mermaid' : 'Colored Code, Markdown & Mermaid',
-      desc: isTR
-        ? 'Sözdizimi renklendirmeli HTML/Markdown/Kod editörü, tam ekran modu ve canlı Mermaid Flowchart diyagramları.'
-        : 'Syntax-highlighted HTML/Markdown/Code editor, fullscreen mode, and live interactive Mermaid flowcharts.',
-      topic: 'markdown-mermaid',
-    },
-    {
-      icon: <Sparkles size={18} />,
-      title: isTR ? 'Yerel MCP & AI Prompt (Ctrl+K)' : 'Local MCP & AI Prompt (Ctrl+K)',
-      desc: isTR
-        ? 'Paragrafı seçip niyetinizi yazın; yerel MCP sunucusu üzerinden streaming satır içi Diff (Kabul/Reddet) ile düzenleyin.'
-        : 'Select any paragraph and type your intent; stream inline visual Diffs (Accept/Reject) via the local MCP server.',
-      topic: 'mcp-ai',
-    },
-    {
-      icon: <ImageIcon size={18} />,
-      title: isTR ? 'Base64 & Backend Resim Yükleme' : 'Base64 & Backend Image Upload',
-      desc: isTR
-        ? 'Tek tıkla Base64 gömme veya Pre-Production backend endpoint’ine ilerleme çubuklu multipart/presigned yükleme.'
-        : 'Choose instant Base64 embedding or pre-production backend upload with progress, auth headers, and custom parsers.',
-      topic: 'image-upload',
-    },
-    {
-      icon: <Users size={18} />,
-      title: isTR ? 'Yjs CRDT Çoklu Çalışma & SDK' : 'Yjs CRDT Collab & Plugin SDK',
-      desc: isTR
-        ? 'BroadcastChannel + WebSocket ile eşzamanlı düzenleme, uzaktan kullanıcı imleçleri ve genişletilebilir Plugin SDK.'
-        : 'Real-time multi-tab & WebSocket collaboration with live peer cursors and an extensible TypeScript Plugin SDK.',
-      topic: 'collaboration',
-    },
-  ];
+  const resetPageDesign = () => {
+    setGridCols(3);
+    setGridGap(14);
+    setCardRadius(14);
+    setShowBgGrid(true);
+    setBgGridSize(36);
+    setFontFamily("'Plus Jakarta Sans', 'Geist', sans-serif");
+    setFontScale(100);
+    setHeroAlign('center');
+    setFeatures(INITIAL_FEATURES);
+  };
+
+  const exportEditedPageHtml = () => {
+    const htmlBody = mainRef.current?.innerHTML || '';
+    const fullDoc = `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TexidorGL — Exported W3C Page</title>
+  <style>
+    @layer texidor-page {
+      body {
+        margin: 0;
+        padding: 28px 20px;
+        font-family: ${fontFamily};
+        font-size: ${fontScale}%;
+        background: ${isDark ? '#06070c' : '#faf9fe'};
+        color: ${isDark ? '#f1f5f9' : '#0f172a'};
+      }
+      main { max-width: 1180px; margin: 0 auto; }
+      .portal-card { border: 1px solid rgba(148,163,184,0.2); border-radius: ${cardRadius}px; padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>${htmlBody}</main>
+</body>
+</html>`;
+    const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'texidorgl-edited-page.html';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const addFeatureCard = () => {
+    setFeatures((prev) => [
+      ...prev,
+      {
+        id: `f-custom-${Date.now()}`,
+        iconKey: 'mcp',
+        titleTr: 'Yeni Özellik Kartı',
+        titleEn: 'New Feature Card',
+        descTr: 'Bu kartı doğrudan tıklayıp düzenleyebilir, grid sütun sayısını ve köşe yuvarlaklığını anlık değiştirebilirsiniz.',
+        descEn: 'Click directly to edit this card, adjust grid columns and border radius live.',
+        topic: 'getting-started',
+      },
+    ]);
+  };
 
   return (
-    <div className={`portal-root portal-grid-bg ${isDark ? '' : 'portal-light'}`}>
+    <div
+      className={`portal-root ${showBgGrid ? 'portal-grid-bg' : ''} ${isDark ? '' : 'portal-light'}`}
+      style={{
+        fontFamily,
+        fontSize: `${fontScale}%`,
+        backgroundSize: showBgGrid ? `${bgGridSize}px ${bgGridSize}px, ${bgGridSize}px ${bgGridSize}px, 100% 100%` : undefined,
+      }}
+    >
       <header className="portal-header">
         <div className="portal-header-inner">
           <div className="portal-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <TexidorGLLogo size={30} />
+            <TexidorGLLogo size={32} />
             <span>TexidorGL</span>
             <span className="portal-brand-badge">v{__TEXIDORGL_VERSION__}</span>
           </div>
 
           <nav className="portal-nav">
+            <button
+              type="button"
+              className={`portal-btn ${editMode ? 'portal-btn-primary' : ''}`}
+              onClick={() => setEditMode((v) => !v)}
+            >
+              <Pencil size={13} />
+              {editMode
+                ? isTR ? 'Düzenleme Modu: AÇIK' : 'Edit Mode: ON'
+                : isTR ? 'Sayfayı Düzenle' : 'Edit This Page'}
+            </button>
             <button type="button" className="portal-btn" onClick={() => onOpenDocs('getting-started')}>
               <BookOpen size={14} />
               {isTR ? 'Dokümantasyon' : 'Docs'}
@@ -137,14 +267,112 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </header>
 
-      <main className="portal-container">
-        <section className="portal-section" style={{ textAlign: 'center', maxWidth: 800, margin: '0 auto 24px' }}>
+      {editMode && (
+        <div className="live-inspector-bar">
+          <div className="live-inspector-inner">
+            <span className="tx-badge" style={{ background: '#6366f1', color: '#fff', border: 0 }}>
+              <Grid3x3 size={12} />
+              {isTR ? 'Canlı Sayfa & Grid Düzenleyici' : 'Live Page & Grid Inspector'}
+            </span>
+
+            <label className="uxu-doc-config-item">
+              <span>{isTR ? 'Sütun' : 'Cols'}:</span>
+              <select
+                className="uxu-doc-config-select"
+                value={gridCols}
+                onChange={(e) => setGridCols(Number(e.target.value))}
+              >
+                <option value={1}>1</option>
+                <option value={2}>2</option>
+                <option value={3}>3</option>
+                <option value={4}>4</option>
+              </select>
+            </label>
+
+            <label className="uxu-doc-config-item">
+              <span>Gap:</span>
+              <input type="range" min={8} max={32} value={gridGap} onChange={(e) => setGridGap(Number(e.target.value))} style={{ width: 68 }} />
+              <span>{gridGap}px</span>
+            </label>
+
+            <label className="uxu-doc-config-item">
+              <span>Radius:</span>
+              <input type="range" min={4} max={24} value={cardRadius} onChange={(e) => setCardRadius(Number(e.target.value))} style={{ width: 60 }} />
+            </label>
+
+            <label className="uxu-doc-config-item">
+              <span>{isTR ? 'Dizgi' : 'Font'}:</span>
+              <select className="uxu-doc-config-select" value={fontFamily} onChange={(e) => setFontFamily(e.target.value)}>
+                <option value="'Plus Jakarta Sans', 'Geist', sans-serif">Plus Jakarta</option>
+                <option value="'Geist', 'Inter', sans-serif">Geist</option>
+                <option value="'Inter', system-ui, sans-serif">Inter</option>
+                <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+              </select>
+            </label>
+
+            <label className="uxu-doc-config-item">
+              <span>{isTR ? 'Ölçek' : 'Scale'}:</span>
+              <input type="range" min={85} max={115} value={fontScale} onChange={(e) => setFontScale(Number(e.target.value))} style={{ width: 58 }} />
+              <span>{fontScale}%</span>
+            </label>
+
+            <div style={{ display: 'inline-flex', gap: 2 }}>
+              <button type="button" className="tx-mini-btn" onClick={() => setHeroAlign('left')} title="Left"><AlignLeft size={12} /></button>
+              <button type="button" className="tx-mini-btn" onClick={() => setHeroAlign('center')} title="Center"><AlignCenter size={12} /></button>
+              <button type="button" className="tx-mini-btn" onClick={() => setHeroAlign('right')} title="Right"><AlignRight size={12} /></button>
+            </div>
+
+            <label className="uxu-doc-config-item">
+              <input type="checkbox" checked={showBgGrid} onChange={(e) => setShowBgGrid(e.target.checked)} />
+              <span>Grid ({bgGridSize}px)</span>
+              {showBgGrid && (
+                <input type="range" min={20} max={56} step={4} value={bgGridSize} onChange={(e) => setBgGridSize(Number(e.target.value))} style={{ width: 50 }} />
+              )}
+            </label>
+
+            <button type="button" className="tx-mini-btn" onClick={addFeatureCard}>
+              <Plus size={12} />
+              {isTR ? 'Kart Ekle' : 'Add Card'}
+            </button>
+
+            <button type="button" className="tx-mini-btn" style={{ background: '#10b981', color: '#fff', borderColor: 'transparent' }} onClick={exportEditedPageHtml}>
+              <Download size={12} />
+              {isTR ? 'W3C HTML Export' : 'Export W3C HTML'}
+            </button>
+
+            <button type="button" className="tx-mini-btn" onClick={resetPageDesign} title="Reset">
+              <RotateCcw size={12} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <main ref={mainRef} className="portal-container">
+        <section
+          className="portal-section"
+          style={{
+            textAlign: heroAlign,
+            maxWidth: 820,
+            margin: '0 auto 24px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: heroAlign === 'center' ? 'center' : heroAlign === 'right' ? 'flex-end' : 'flex-start',
+          }}
+        >
+          {/* Big 3D Fluent Hero Logo */}
+          <div style={{ marginBottom: 14 }}>
+            <TexidorGLLogo size={84} />
+          </div>
+
           <div
+            contentEditable={editMode}
+            suppressContentEditableWarning
+            className={editMode ? 'live-editable' : ''}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: 7,
-              padding: '4px 11px',
+              padding: '4px 12px',
               borderRadius: 999,
               border: '1px solid rgba(99, 102, 241, 0.35)',
               background: 'var(--uxu-primary-container)',
@@ -161,50 +389,58 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <h1
+            contentEditable={editMode}
+            suppressContentEditableWarning
+            className={editMode ? 'live-editable' : ''}
             style={{
               fontSize: 'clamp(1.95rem, 4.2vw, 3.1rem)',
               fontWeight: 800,
               lineHeight: 1.12,
               letterSpacing: '-0.03em',
-              margin: '0 0 12px',
+              margin: '0 0 10px',
             }}
           >
             {isTR
-              ? 'Google Docs Kolaylığında, WebGL2 Hızında Modern HTML Editörü'
-              : 'Modern HTML Editor with Google Docs Ease & WebGL2 Speed'}
+              ? 'Bu Sayfanın Kendisini Bile Google Docs Gibi Düzenleyin'
+              : 'Edit Even This Landing Page Like Google Docs'}
           </h1>
 
           <p
+            contentEditable={editMode}
+            suppressContentEditableWarning
+            className={editMode ? 'live-editable' : ''}
             style={{
               fontSize: 15.5,
               lineHeight: 1.6,
               color: 'var(--uxu-text-secondary)',
-              margin: '0 0 18px',
+              margin: '0 0 16px',
             }}
           >
             {isTR
-              ? 'W3C CSS uyumluluğu, renkli kod & çift yönlü Markdown + Mermaid editörü, Base64/Backend resim yükleme, Yjs CRDT işbirliği ve yerel MCP prompt düzenleme tek React paketinde.'
-              : 'W3C CSS fidelity, syntax-colored HTML/Markdown & Mermaid editing, Base64/Backend upload, Yjs CRDT multiplayer, and local MCP prompt editing in one React package.'}
+              ? 'Üstteki "Sayfayı Düzenle" düğmesine basın; bu sayfadaki tüm metinleri, kart objelerini, grid sütunlarını ve dizgiyi doğrudan düzenleyip temiz W3C HTML5 olarak dışa aktarın.'
+              : 'Click "Edit This Page" to modify every heading, card object, grid column, and typography token directly on this page and export clean W3C HTML5.'}
           </p>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: heroAlign === 'center' ? 'center' : 'flex-start', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="portal-btn portal-btn-primary"
-              onClick={onOpenStudio}
+              onClick={() => setEditMode((v) => !v)}
               style={{ height: 39, padding: '0 18px', fontSize: 13.5 }}
             >
-              {isTR ? 'Tam Ekran Studio' : 'Launch Full Studio'}
-              <ArrowRight size={14} />
+              <Pencil size={14} />
+              {editMode
+                ? isTR ? 'Düzenlemeyi Bitir' : 'Finish Editing'
+                : isTR ? 'Bu Sayfayı Düzenle' : 'Edit This Page Live'}
             </button>
             <button
               type="button"
               className="portal-btn"
-              onClick={() => onOpenDocs('getting-started')}
+              onClick={() => onOpenDocs('mcp-ai')}
               style={{ height: 39, padding: '0 16px', fontSize: 13.5 }}
             >
               <BookOpen size={14} />
-              {isTR ? 'Dokümanlar & Demolar' : 'Docs & Live Demos'}
+              {isTR ? 'Dokümanlar & MCP' : 'Docs & MCP'}
             </button>
             <button
               type="button"
@@ -219,41 +455,113 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
+        {/* Live Editable Feature Grid */}
         <section className="portal-section">
-          <TexidorEditor
-            key={lang}
-            initialMarkdown={isTR ? HERO_DEMO_MARKDOWN_TR : HERO_DEMO_MARKDOWN_EN}
-            locale={lang}
-            theme={isDark ? 'dark' : 'light'}
-            collabRoom="texidorgl-landing-demo"
-            height={520}
-          />
-        </section>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <h2
+              contentEditable={editMode}
+              suppressContentEditableWarning
+              className={editMode ? 'live-editable' : ''}
+              style={{ fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}
+            >
+              {isTR ? 'Öne Çıkan Yetenekler' : 'Core Capabilities'}
+            </h2>
+            {editMode && (
+              <button type="button" className="tx-mini-btn" onClick={addFeatureCard}>
+                <Plus size={12} />
+                {isTR ? 'Obje Ekle' : 'Add Object'}
+              </button>
+            )}
+          </div>
 
-        <section className="portal-section">
-          <h2 style={{ fontSize: 23, fontWeight: 800, margin: '0 0 14px', letterSpacing: '-0.02em' }}>
-            {isTR ? 'Öne Çıkan Yetenekler' : 'Core Capabilities'}
-          </h2>
-          <div className="portal-grid-3">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+              gap: `${gridGap}px`,
+            }}
+          >
             {features.map((f) => (
               <div
-                key={f.title}
-                className="portal-card portal-card-hover"
-                style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8 }}
-                onClick={() => onOpenDocs(f.topic)}
+                key={f.id}
+                className={`portal-card ${editMode ? '' : 'portal-card-hover'}`}
+                style={{
+                  borderRadius: `${cardRadius}px`,
+                  cursor: editMode ? 'default' : 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                  position: 'relative',
+                }}
+                onClick={() => {
+                  if (!editMode) onOpenDocs(f.topic);
+                }}
               >
-                <div style={{ color: 'var(--uxu-primary)' }}>{f.icon}</div>
-                <strong style={{ fontSize: 15 }}>{f.title}</strong>
-                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--uxu-text-secondary)' }}>
-                  {f.desc}
+                {editMode && (
+                  <button
+                    type="button"
+                    className="tx-mini-btn"
+                    style={{ position: 'absolute', top: 10, right: 10 }}
+                    title="Delete card"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFeatures((prev) => prev.filter((item) => item.id !== f.id));
+                    }}
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                )}
+                <div style={{ color: 'var(--uxu-primary)' }}>{renderIcon(f.iconKey)}</div>
+                <strong
+                  contentEditable={editMode}
+                  suppressContentEditableWarning
+                  className={editMode ? 'live-editable' : ''}
+                  style={{ fontSize: 15 }}
+                >
+                  {isTR ? f.titleTr : f.titleEn}
+                </strong>
+                <p
+                  contentEditable={editMode}
+                  suppressContentEditableWarning
+                  className={editMode ? 'live-editable' : ''}
+                  style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--uxu-text-secondary)' }}
+                >
+                  {isTR ? f.descTr : f.descEn}
                 </p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="portal-section portal-card" style={{ overflowX: 'auto' }}>
-          <h2 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 10px' }}>
+        {/* Interactive Embedded TexidorEditor Showcase */}
+        <section className="portal-section">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>
+              {isTR ? 'Canlı Bileşen Önizlemesi (WebGL2 / Markdown / Mermaid / MCP)' : 'Live Component Preview (WebGL2 / Markdown / Mermaid / MCP)'}
+            </h2>
+            <button type="button" className="tx-mini-btn" onClick={() => setShowInlineEditor((v) => !v)}>
+              {showInlineEditor ? (isTR ? 'Gizle' : 'Hide') : (isTR ? 'Göster' : 'Show')}
+            </button>
+          </div>
+          {showInlineEditor && (
+            <TexidorEditor
+              key={lang}
+              initialMarkdown={isTR ? HERO_DEMO_MARKDOWN_TR : HERO_DEMO_MARKDOWN_EN}
+              locale={lang}
+              theme={isDark ? 'dark' : 'light'}
+              collabRoom="texidorgl-landing-demo"
+              height={460}
+            />
+          )}
+        </section>
+
+        <section className="portal-section portal-card" style={{ borderRadius: `${cardRadius}px`, overflowX: 'auto' }}>
+          <h2
+            contentEditable={editMode}
+            suppressContentEditableWarning
+            className={editMode ? 'live-editable' : ''}
+            style={{ fontSize: 20, fontWeight: 800, margin: '0 0 10px' }}
+          >
             {isTR ? 'Modern Editörler Karşılaştırması' : 'Modern Editor Comparison'}
           </h2>
           <table className="docs-table">
@@ -269,35 +577,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <tbody>
               <tr>
                 <td>WebGL2 + WebGPU Render</td>
-                <td>✅ {isTR ? 'Yerleşik' : 'Built-in'}</td>
+                <td contentEditable={editMode} suppressContentEditableWarning>✅ {isTR ? 'Yerleşik' : 'Built-in'}</td>
                 <td>❌ DOM</td>
                 <td>❌ DOM</td>
                 <td>❌ DOM</td>
               </tr>
               <tr>
+                <td>{isTR ? 'Canlı Sayfa & Grid Edit Mode' : 'Live Page & Grid Edit Mode'}</td>
+                <td contentEditable={editMode} suppressContentEditableWarning>✅ {isTR ? 'Yerleşik' : 'Built-in'}</td>
+                <td>❌</td>
+                <td>❌</td>
+                <td>❌</td>
+              </tr>
+              <tr>
                 <td>HTML + Markdown + Mermaid</td>
-                <td>✅ {isTR ? 'Renkli & Canlı' : 'Colored & Live'}</td>
+                <td contentEditable={editMode} suppressContentEditableWarning>✅ {isTR ? 'Renkli & Canlı' : 'Colored & Live'}</td>
                 <td>⚠️ {isTR ? 'Eklenti' : 'Plugins'}</td>
                 <td>⚠️ {isTR ? 'Özel Kod' : 'Custom'}</td>
                 <td>⚠️ {isTR ? 'Eklenti' : 'Plugins'}</td>
               </tr>
               <tr>
                 <td>{isTR ? 'Yerel MCP & AI Diff' : 'Local MCP & AI Diff'}</td>
-                <td>✅ MIT {isTR ? 'Ücretsiz' : 'Free'}</td>
+                <td contentEditable={editMode} suppressContentEditableWarning>✅ MIT {isTR ? 'Ücretsiz' : 'Free'}</td>
                 <td>💳 {isTR ? 'Ücretli' : 'Paid'}</td>
                 <td>❌</td>
                 <td>⚠️</td>
               </tr>
               <tr>
-                <td>Base64 + Pre-Prod Upload</td>
-                <td>✅ {isTR ? 'Çift Mod' : 'Dual Mode'}</td>
-                <td>⚠️ {isTR ? 'Özel' : 'Custom'}</td>
-                <td>⚠️ {isTR ? 'Özel' : 'Custom'}</td>
-                <td>⚠️ {isTR ? 'Özel' : 'Custom'}</td>
-              </tr>
-              <tr>
                 <td>Yjs CRDT Multiplayer</td>
-                <td>✅ MIT {isTR ? 'Ücretsiz' : 'Free'}</td>
+                <td contentEditable={editMode} suppressContentEditableWarning>✅ MIT {isTR ? 'Ücretsiz' : 'Free'}</td>
                 <td>💳 Cloud / Pro</td>
                 <td>⚠️ {isTR ? 'Topluluk' : 'Community'}</td>
                 <td>⚠️</td>
@@ -309,7 +617,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <footer
           style={{
             textAlign: 'center',
-            padding: '18px 0 6px',
+            padding: '16px 0 4px',
             fontSize: 12.5,
             color: 'var(--uxu-text-muted)',
             borderTop: '1px solid var(--uxu-border-subtle)',

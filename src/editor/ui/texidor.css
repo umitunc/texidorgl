@@ -220,11 +220,11 @@
 .tx-block-row {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
-  padding: 4px 8px;
-  margin-block: 3px;
-  border-radius: 9px;
+  padding: 4px 10px;
+  margin-block: 1px;
+  border-radius: 8px;
   border: 1px solid transparent;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -239,17 +239,27 @@
 }
 
 .tx-block-gutter {
+  position: absolute;
+  top: -12px;
+  right: 8px;
+  z-index: 5;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--tx-surface);
+  border: 1px solid var(--tx-border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
   opacity: 0;
-  padding-top: 4px;
+  pointer-events: none;
   transition: opacity 0.15s ease;
 }
 
 .tx-block-row:hover .tx-block-gutter,
 .tx-block-row.tx-block-active .tx-block-gutter {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .tx-gutter-btn {
@@ -420,8 +430,20 @@
   overflow: auto;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  min-height: 140px;
+  align-items: center;
+  min-height: 110px;
+}
+
+.tx-mermaid-svg {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.tx-mermaid-svg svg {
+  max-width: 100%;
+  min-width: 320px;
+  height: auto !important;
 }
 
 .tx-mermaid-error {

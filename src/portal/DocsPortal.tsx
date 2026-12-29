@@ -97,6 +97,7 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
   const [uploadMode, setUploadMode] = useState<ImageUploadMode>('base64');
   const [uploadEndpoint, setUploadEndpoint] = useState('https://preprod.yourdomain.com/api/uploads');
   const [mcpPort, setMcpPort] = useState('4317');
+  const [mcpClient, setMcpClient] = useState<'antigravity' | 'claude' | 'cursor' | 'vscode'>('antigravity');
   const [collabRoom, setCollabRoom] = useState('texidorgl-docs-sync-room');
   const [collabUser, setCollabUser] = useState(isTR ? 'Ümit' : 'Alex');
   const [demoLocale, setDemoLocale] = useState<'tr' | 'en'>(lang);
@@ -490,86 +491,91 @@ export function App() {
             <>
               <header className="uxu-doc-hero">
                 <span className="uxu-doc-eyebrow">Model Context Protocol (MCP)</span>
-                <h1 className="uxu-doc-title">{isTR ? 'Yerel MCP Sunucusu & AI Diff Rehberi' : 'Local MCP Server & AI Diff Guide'}</h1>
+                <h1 className="uxu-doc-title">{isTR ? 'Antigravity, Claude & Cursor ile Tek Tık MCP' : '1-Click MCP for Antigravity, Claude & Cursor'}</h1>
                 <p className="uxu-doc-lead">
                   {isTR
-                    ? 'TexidorGL yerleşik bir yerel MCP sunucusuyla (Stdio JSON-RPC 2.0 + HTTP Köprüsü) gelir. Bir paragrafı seçip Ctrl+K ile niyetinizi yazın; Antigravity, Claude Desktop veya Cursor üzerinden canlı Diff alın.'
-                    : 'TexidorGL bundles a local MCP server (Stdio JSON-RPC 2.0 + HTTP Bridge) so Antigravity, Claude Desktop, or Cursor can read and edit selected paragraphs with inline visual diffs.'}
+                    ? 'Karmaşık kurulum yok: 3 adımda yerel MCP sunucusunu bağlayın, editörde bir paragrafı seçip Ctrl+K ile niyetinizi yazın ve satır içi Diff onayıyla düzenleyin.'
+                    : 'Zero complex setup: connect your AI coding assistant in 3 steps, select a paragraph, press Ctrl+K, and accept inline visual diffs.'}
                 </p>
               </header>
 
-              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '1. Yerel MCP Sunucusunu Başlatma' : '1. Start the Local MCP Server'}</h3>
-              <HighlightedSnippet
-                language="bash"
-                code={`# Varsayilan port 4317 uzerinden Stdio + HTTP koprusunu baslatir
-npx texidorgl-mcp
+              <div className="mcp-steps-grid">
+                <div className="mcp-step-card">
+                  <strong style={{ color: 'var(--uxu-primary)', fontSize: 13 }}>1. {isTR ? 'Aracını Seç & Kopyala' : 'Pick Tool & Copy'}</strong>
+                  <span style={{ fontSize: 12.5, color: 'var(--uxu-text-secondary)' }}>
+                    {isTR ? 'Aşağıdan Antigravity, Claude, Cursor veya VS Code sekmesini seçip JSON ayarını kopyalayın.' : 'Choose Antigravity, Claude, Cursor, or VS Code below and copy the 5-line JSON.'}
+                  </span>
+                </div>
+                <div className="mcp-step-card">
+                  <strong style={{ color: 'var(--uxu-primary)', fontSize: 13 }}>2. {isTR ? 'Ayar Dosyasına Yapıştır' : 'Paste into Config'}</strong>
+                  <span style={{ fontSize: 12.5, color: 'var(--uxu-text-secondary)' }}>
+                    {isTR ? 'Yapay zeka aracınız `npx texidorgl-mcp` sunucusunu otomatik olarak başlatır.' : 'Your AI client launches `npx texidorgl-mcp` automatically in the background.'}
+                  </span>
+                </div>
+                <div className="mcp-step-card">
+                  <strong style={{ color: 'var(--uxu-primary)', fontSize: 13 }}>3. {isTR ? 'Paragraf Seç + Ctrl+K' : 'Select + Ctrl+K'}</strong>
+                  <span style={{ fontSize: 12.5, color: 'var(--uxu-text-secondary)' }}>
+                    {isTR ? 'Niyetinizi yazın ("özetle", "resmileştir", "Mermaid ekle") ve Diff’i tek tıkla kabul edin.' : 'Type your intent ("summarize", "formalize", "add Mermaid") and accept the diff.'}
+                  </span>
+                </div>
+              </div>
 
-# Ozel port ile baslatmak icin:
-TEXIDORGL_MCP_PORT=${mcpPort} npx texidorgl-mcp`}
-              />
+              <div className="uxu-doc-preview">
+                <div className="uxu-doc-preview-bar">
+                  <div className="mcp-tool-tabs" role="tablist">
+                    {(
+                      [
+                        { id: 'antigravity', label: 'Antigravity' },
+                        { id: 'claude', label: 'Claude Desktop' },
+                        { id: 'cursor', label: 'Cursor' },
+                        { id: 'vscode', label: 'VS Code' },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        className={`mcp-tool-tab ${mcpClient === tab.id ? 'is-active' : ''}`}
+                        onClick={() => setMcpClient(tab.id)}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                  <span style={{ fontSize: 11.5, color: 'var(--uxu-text-muted)' }}>
+                    {mcpClient === 'antigravity' && '~/.gemini/antigravity/mcp_config.json'}
+                    {mcpClient === 'claude' && 'claude_desktop_config.json'}
+                    {mcpClient === 'cursor' && '.cursor/mcp.json'}
+                    {mcpClient === 'vscode' && '.vscode/mcp.json'}
+                  </span>
+                </div>
 
-              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '2. Antigravity / Claude Desktop / Cursor MCP Yapılandırması' : '2. Antigravity / Claude Desktop / Cursor MCP Config'}</h3>
-              <HighlightedSnippet
-                language="json"
-                code={`{
+                <div style={{ padding: 14 }}>
+                  <HighlightedSnippet
+                    language="json"
+                    code={
+                      mcpClient === 'vscode'
+                        ? `{
+  "servers": {
+    "texidorgl": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "texidorgl-mcp"]
+    }
+  }
+}`
+                        : `{
   "mcpServers": {
     "texidorgl": {
       "command": "npx",
-      "args": ["-y", "texidorgl-mcp"],
-      "env": {
-        "TEXIDORGL_MCP_PORT": "${mcpPort}"
-      }
+      "args": ["-y", "texidorgl-mcp"]
     }
   }
-}`}
-              />
-
-              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '3. MCP Araçları (Tools) ve HTTP Köprü Uçları' : '3. MCP Tools & HTTP Bridge Endpoints'}</h3>
-              <div className="portal-card" style={{ padding: 0, overflowX: 'auto' }}>
-                <table className="docs-table">
-                  <thead>
-                    <tr>
-                      <th>{isTR ? 'Araç / Uç Nokta' : 'Tool / Endpoint'}</th>
-                      <th>{isTR ? 'Protokol' : 'Protocol'}</th>
-                      <th>{isTR ? 'Açıklama' : 'Description'}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><code>get_document</code></td>
-                      <td>MCP Stdio</td>
-                      <td>{isTR ? 'Aktif belgenin tüm blok AST yapısını ve customCss bilgisini döner.' : 'Returns full document AST blocks and customCss.'}</td>
-                    </tr>
-                    <tr>
-                      <td><code>get_selection</code></td>
-                      <td>MCP Stdio</td>
-                      <td>{isTR ? 'Editörde seçili olan blockId ve metni döner.' : 'Returns active blockId and selected text.'}</td>
-                    </tr>
-                    <tr>
-                      <td><code>propose_edit_diff</code></td>
-                      <td>MCP Stdio</td>
-                      <td>{isTR ? 'Seçili paragraf için Kabul/Reddet onaylı satır içi Diff önerisi kuyruğa alır.' : 'Queues an inline Accept/Reject diff proposal for the selected block.'}</td>
-                    </tr>
-                    <tr>
-                      <td><code>insert_mermaid</code></td>
-                      <td>MCP Stdio</td>
-                      <td>{isTR ? 'Belgeye yeni bir Mermaid diyagram bloğu ekler.' : 'Inserts a new Mermaid diagram block into the document.'}</td>
-                    </tr>
-                    <tr>
-                      <td><code>GET /health</code></td>
-                      <td>HTTP :{mcpPort}</td>
-                      <td>{isTR ? 'Yerel MCP köprüsünün canlılık durumunu kontrol eder.' : 'Health check endpoint for the browser editor.'}</td>
-                    </tr>
-                    <tr>
-                      <td><code>POST /edit-selection</code></td>
-                      <td>HTTP :{mcpPort}</td>
-                      <td>{isTR ? 'Seçili metin + niyet promptu ile önerilen düzenlemeyi döner.' : 'Transforms selected text according to user intent prompt.'}</td>
-                    </tr>
-                  </tbody>
-                </table>
+}`
+                    }
+                  />
+                </div>
               </div>
 
-              <h3 style={{ margin: '4px 0 0' }}>{isTR ? '4. Özel LLM / Gemini Backend Bağlama & Canlı Demo' : '4. Custom LLM / Gemini Handler & Live Demo'}</h3>
               <div className="uxu-doc-preview">
                 <div className="uxu-doc-config-bar">
                   <label className="uxu-doc-config-item">
@@ -582,7 +588,7 @@ TEXIDORGL_MCP_PORT=${mcpPort} npx texidorgl-mcp`}
                     />
                   </label>
                   <span style={{ color: 'var(--uxu-text-muted)' }}>
-                    endpoint: <code>http://127.0.0.1:{mcpPort}</code>
+                    <code>npx texidorgl-mcp</code> → <code>http://127.0.0.1:{mcpPort}</code>
                   </span>
                 </div>
                 <div className="uxu-doc-stage">
@@ -590,7 +596,7 @@ TEXIDORGL_MCP_PORT=${mcpPort} npx texidorgl-mcp`}
                     locale={lang}
                     theme={effectiveDemoTheme}
                     mcp={{ endpoint: `http://127.0.0.1:${mcpPort}` }}
-                    height={360}
+                    height={320}
                     initialMarkdown={
                       isTR
                         ? '### Canlı MCP Diff Demosu\n\nBu paragrafa tıklayın ve üstteki **MCP Prompt** (veya `Ctrl+K`) ile *"daha resmi yap"*, *"özetle"* veya *"genişlet"* yazarak streaming diff deneyimini test edin.'
@@ -600,23 +606,34 @@ TEXIDORGL_MCP_PORT=${mcpPort} npx texidorgl-mcp`}
                 </div>
               </div>
 
-              <HighlightedSnippet
-                language="tsx"
-                code={`<TexidorEditor
-  mcp={{
-    endpoint: 'http://127.0.0.1:${mcpPort}',
-    // Opsiyonel: Kendi Gemini / LLM sunucunuzu dogrudan baglayabilirsiniz
-    customHandler: async ({ prompt, selectedText }) => {
-      const res = await fetch('/api/ai-edit', {
-        method: 'POST',
-        body: JSON.stringify({ prompt, selectedText }),
-      });
-      const data = await res.json();
-      return data.proposedText;
-    },
-  }}
-/>`}
-              />
+              <div className="portal-card" style={{ padding: 0, overflowX: 'auto' }}>
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>{isTR ? 'MCP Aracı' : 'MCP Tool'}</th>
+                      <th>{isTR ? 'Ne Yapar?' : 'What It Does'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>get_document</code></td>
+                      <td>{isTR ? 'Açık belgenin tüm başlık, paragraf, tablo ve Mermaid bloklarını okur.' : 'Reads all headings, paragraphs, tables, and Mermaid blocks.'}</td>
+                    </tr>
+                    <tr>
+                      <td><code>get_selection</code></td>
+                      <td>{isTR ? 'Kullanıcının o an seçtiği paragrafı ve metni okur.' : 'Reads the currently selected block and text.'}</td>
+                    </tr>
+                    <tr>
+                      <td><code>propose_edit_diff</code></td>
+                      <td>{isTR ? 'Seçili paragraf için Kabul/Reddet onaylı satır içi Diff önerir.' : 'Proposes an inline Accept/Reject diff for the selected paragraph.'}</td>
+                    </tr>
+                    <tr>
+                      <td><code>insert_mermaid</code></td>
+                      <td>{isTR ? 'Belgeye doğrudan canlı Mermaid diyagramı ekler.' : 'Inserts a live Mermaid flowchart directly into the document.'}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
 

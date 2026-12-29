@@ -222,6 +222,90 @@ a {
   transform: translateY(-2px);
 }
 
+/* Live Page Edit Mode Inspector & Editable Objects */
+.live-inspector-bar {
+  position: sticky;
+  top: 56px;
+  z-index: 45;
+  backdrop-filter: blur(16px);
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.45);
+  color: #f1f5f9;
+}
+
+.portal-light .live-inspector-bar {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+}
+
+.live-inspector-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.live-editable {
+  outline: 1.5px dashed rgba(99, 102, 241, 0.55);
+  outline-offset: 4px;
+  border-radius: 6px;
+  cursor: text;
+  transition: outline-color 0.15s ease, background 0.15s ease;
+}
+
+.live-editable:hover,
+.live-editable:focus {
+  outline: 2px solid #6366f1;
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.mcp-tool-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--uxu-surface-tonal);
+  border: 1px solid var(--uxu-border-subtle);
+}
+
+.mcp-tool-tab {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--uxu-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mcp-tool-tab.is-active {
+  background: var(--uxu-primary);
+  color: #ffffff;
+}
+
+.mcp-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.mcp-step-card {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--uxu-border-subtle);
+  background: var(--uxu-bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 /* ============================================================================
    uxiGL / Apple Docs Layout (matching uxigl.truncgil.com/docs)
 ============================================================================ */

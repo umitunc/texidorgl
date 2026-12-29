@@ -1,6 +1,6 @@
-# TexidorGL v1.0.1
+# TexidorGL v1.0.2
 
-[![npm version](https://img.shields.io/badge/version-1.0.1-6366f1.svg)](https://www.npmjs.com/package/texidorgl)
+[![npm version](https://img.shields.io/badge/version-1.0.2-6366f1.svg)](https://www.npmjs.com/package/texidorgl)
 [![license](https://img.shields.io/badge/license-MIT-10b981.svg)](./LICENSE)
 
 **TexidorGL** is a WebGL2 & WebGPU accelerated modern **HTML5 + Markdown (GFM) + Mermaid** rich text editor for React, designed for 2027 web standards.
